@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ChevronDown, LayoutDashboard, Users, TrendingUp, BarChart3, PiggyBank, TrendingDown, HandCoins, FileBarChart, Settings, ClipboardCheck, Wallet, FileSpreadsheet, Calculator, History, CalendarCheck2 } from "lucide-react";
+import { ChevronDown, LayoutDashboard, Users, TrendingUp, BarChart3, PiggyBank, HandCoins, FileBarChart, Settings, ClipboardCheck, Wallet, FileSpreadsheet, Calculator, History, CalendarCheck2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const mainItems = [
@@ -20,8 +20,7 @@ const reportsItems = [
   { title: "Acciones", href: "/reports/stocks", icon: BarChart3 },
   { title: "Otros Movimientos", href: "/reports/other-movements", icon: FileSpreadsheet },
   { title: "Utilidades", href: "/reports/dividends", icon: Wallet },
-  { title: "Ingresos", href: "/reports/incomes", icon: TrendingUp },
-  { title: "Egresos", href: "/reports/expenses", icon: TrendingDown },
+  { title: "Ingresos y Egresos", href: "/reports/movements", icon: TrendingUp },
   { title: "Cuadre de Caja", href: "/reports/cash-count", icon: Calculator },
 ]
 
