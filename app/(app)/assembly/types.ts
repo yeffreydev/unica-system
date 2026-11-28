@@ -45,12 +45,14 @@ export interface IAssemblySchedule {
 
 
 export interface IPartnerShares extends IUser {
-  shares: IUserStock[]; // number of shares owned
+  shares: IUserStock[]; // registro de esta asamblea (cantidad negativa = retiro)
   price: number;
+  userStock?: (IUserStock & { deletedAt?: Date | null; scheduleRunId?: string | null })[]; // historial completo
 }
 
 export interface IUserStock {
   id: string;
+  scheduleRunId?: string | null;
   userId: string;
   stockId: string;
   quantity: number;

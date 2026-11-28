@@ -170,7 +170,7 @@ export default function Docs() {
   const presentCount = attended.length + late.length;
   const quorumPercent = participants.length > 0 ? Math.round((presentCount / participants.length) * 100) : 0;
 
-  const sharesWithPurchases = partnerShares.filter(p => p.shares.reduce((s, sh) => s + sh.quantity, 0) > 0);
+  const sharesWithPurchases = partnerShares.filter(p => p.shares.reduce((s, sh) => s + sh.quantity, 0) !== 0);
   const totalSharesAmount = partnerShares.reduce((sum, u) => sum + u.shares.reduce((s, sh) => s + sh.quantity * sh.price, 0), 0);
   const totalSharesQty = partnerShares.reduce((sum, u) => sum + u.shares.reduce((s, sh) => s + sh.quantity, 0), 0);
 
@@ -439,7 +439,7 @@ export default function Docs() {
         { key: "cant", title: "Cantidad", w: 30, align: "right", get: (p) => p.shares.reduce((s: number, sh: any) => s + sh.quantity, 0) },
         { key: "monto", title: "Monto", w: 30, align: "right", get: (p) => money(p.shares.reduce((s: number, sh: any) => s + sh.quantity * sh.price, 0)) },
       ],
-      sharesWithPurchases, { socio: "Total", monto: money(totalSharesAmount) }, "Sin compras de acciones."
+      sharesWithPurchases, { socio: "Total", monto: money(totalSharesAmount) }, "Sin movimientos de acciones."
     );
 
     // IV. Recuperación de préstamos
@@ -635,7 +635,7 @@ export default function Docs() {
                 ]}
                 rows={sharesWithPurchases}
                 totals={{ socio: "Total", monto: formatCurrency(totalSharesAmount) }}
-                empty="Sin compras de acciones."
+                empty="Sin movimientos de acciones."
               />
             </ActaSection>
 
