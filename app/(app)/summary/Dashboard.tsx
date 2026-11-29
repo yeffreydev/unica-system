@@ -107,6 +107,13 @@ interface DashboardData {
     interestCollected: number;
     outstanding: number;
   };
+  totalCapital?: {
+    total: number;
+    loansGranted: number;
+    principalPaid: number;
+    outstanding: number;
+    cash: number;
+  };
 }
 
 function formatCurrency(amount: number, compact = false) {
@@ -393,6 +400,39 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
+
+      {/* Capital total = PV + saldo en caja */}
+      {data.totalCapital && (
+        <Card className="border-primary/40">
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-muted-foreground">Capital total</p>
+                <p className="text-3xl font-semibold tracking-tight tabular-nums mt-1">
+                  {formatCurrency(data.totalCapital.total)}
+                </p>
+                <p className="text-[11px] text-muted-foreground mt-1">
+                  Capital total = PV + Saldo en caja · PV = A − B
+                </p>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 lg:min-w-[560px]">
+                {[
+                  { k: "A", label: "Préstamos acumulados", v: data.totalCapital.loansGranted },
+                  { k: "B", label: "Pagos de capital acumulados", v: data.totalCapital.principalPaid },
+                  { k: "PV", label: "Préstamos vigentes", v: data.totalCapital.outstanding },
+                  { k: "Caja", label: "Saldo en caja", v: data.totalCapital.cash },
+                ].map((x) => (
+                  <div key={x.k} className="rounded-md border bg-muted/30 px-3 py-2 min-w-0">
+                    <p className="text-[10px] font-semibold text-primary">{x.k}</p>
+                    <p className="text-sm font-semibold tabular-nums truncate">{formatCurrency(x.v)}</p>
+                    <p className="text-[10px] text-muted-foreground truncate" title={x.label}>{x.label}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Primary KPI grid */}
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
