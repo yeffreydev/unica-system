@@ -17,6 +17,7 @@ import { apiBuySharesInAssembly, apiGetAssemblyRun, apiGetPartnersWithShares } f
 import { IAssemblyScheduleRun, IPartnerShares, IUserStock } from "../types";
 import { useAssembly } from "../AssemblyContext";
 import { getParticipantUserIds } from "./utils";
+import ProfitPayout from "./ProfitPayout";
 
 export default function Shares() {
   const { users, bank } = useContext(AppContext);
@@ -33,6 +34,7 @@ export default function Shares() {
   const [saving, setSaving] = useState(false);
   const price = bank?.mainStock?.price ?? 0;
   const [searchQuery, setSearchQuery] = useState("");
+  const [isPayMonth, setIsPayMonth] = useState(false);
 
   const quantity = quantityInput === "" ? 0 : Number(quantityInput);
   const signedQuantity = mode === "withdraw" ? -quantity : quantity;
@@ -170,11 +172,13 @@ export default function Shares() {
   const isUpdate = selectedUser ? (partnerShares.find((p) => p.id === selectedUser.id)?.shares?.length ?? 0) > 0 : false;
 
   return (
+    <div className="space-y-4">
+    {assemblyRun && <ProfitPayout runId={assemblyRun.id} onLoaded={setIsPayMonth} />}
     <Card className="w-full overflow-hidden">
       {/* Header */}
       <CardHeader className="pb-0 pt-4 sm:pt-5 px-3 sm:px-5">
         <div className="flex items-center justify-between mb-4">
-          <CardTitle className="text-base font-semibold">Compra y Retiro de Acciones</CardTitle>
+          <CardTitle className="text-base font-semibold">{isPayMonth ? "Acciones nuevas: compra y retiro" : "Compra y Retiro de Acciones"}</CardTitle>
           <Badge variant="outline" className="text-xs font-medium gap-1">
             <BarChart3 className="w-3 h-3" />
             {money(price)} / acción
@@ -423,5 +427,6 @@ export default function Shares() {
         </DialogContent>
       </Dialog>
     </Card>
+    </div>
   );
 }

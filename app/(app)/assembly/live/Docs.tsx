@@ -170,9 +170,11 @@ export default function Docs() {
   const presentCount = attended.length + late.length;
   const quorumPercent = participants.length > 0 ? Math.round((presentCount / participants.length) * 100) : 0;
 
-  const sharesWithPurchases = partnerShares.filter(p => p.shares.reduce((s, sh) => s + sh.quantity, 0) !== 0);
-  const totalSharesAmount = partnerShares.reduce((sum, u) => sum + u.shares.reduce((s, sh) => s + sh.quantity * sh.price, 0), 0);
-  const totalSharesQty = partnerShares.reduce((sum, u) => sum + u.shares.reduce((s, sh) => s + sh.quantity, 0), 0);
+  // En el acta entran las compras nuevas y las capitalizadas del reparto.
+  const actaShares = partnerShares.map(p => ({ ...p, shares: [...p.shares, ...((p as any).capitalized ?? [])] }));
+  const sharesWithPurchases = actaShares.filter(p => p.shares.reduce((s, sh) => s + sh.quantity, 0) !== 0);
+  const totalSharesAmount = actaShares.reduce((sum, u) => sum + u.shares.reduce((s, sh) => s + sh.quantity * sh.price, 0), 0);
+  const totalSharesQty = actaShares.reduce((sum, u) => sum + u.shares.reduce((s, sh) => s + sh.quantity, 0), 0);
 
   const payments = paymentsData?.payments || [];
   const totalCapital = payments.reduce((sum, p) => sum + p.amount, 0);
