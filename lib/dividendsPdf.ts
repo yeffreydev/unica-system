@@ -15,8 +15,8 @@ const C = {
   brandDark: [6, 101, 90] as [number, number, number],
   brandSoft: [230, 246, 243] as [number, number, number],
   brandLine: [178, 226, 218] as [number, number, number],
-  ink: [17, 24, 39] as [number, number, number],
-  muted: [100, 116, 139] as [number, number, number],
+  ink: [0, 0, 0] as [number, number, number],
+  muted: [0, 0, 0] as [number, number, number],
   zebra: [250, 251, 251] as [number, number, number],
   // Impresión: todo claro, sin bloques de color.
   head: [243, 246, 245] as [number, number, number],
@@ -84,29 +84,24 @@ export async function exportDividendsPdf(opts: {
   const M = 8;
   const inner = W - M * 2;
 
-  /* ---------------- Header (claro, compacto) ---------------- */
-  const logo = await loadImage("/icon-192.png");
-  if (logo) doc.addImage(logo, "PNG", M, 3.2, 8, 8);
-  const tx = logo ? M + 10 : M;
+  /* ---------------- Header (claro, compacto, logo real) ---------------- */
   doc.setTextColor(...C.ink);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(12.5);
-  doc.text("Distribución de utilidades", tx, 7.2);
+  doc.setFontSize(13);
+  doc.text("Distribución de utilidades", M, 7.4);
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  doc.setTextColor(...C.muted);
-  doc.text(`${bankName}  ·  ${period}`, tx, 10.8);
-  doc.setTextColor(...C.brandDark);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(10);
-  doc.text("aquí nace", W - M, 7.2, { align: "right" });
-  doc.setTextColor(...C.muted);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(6.5);
-  doc.text(`Generado el ${new Date().toLocaleDateString("es-PE", { day: "2-digit", month: "long", year: "numeric" })}`, W - M, 10.8, { align: "right" });
+  doc.setFontSize(8.2);
+  doc.text(`${bankName}  ·  ${period}`, M, 11.2);
+  // Wordmark "aquí nace" (712×168 px).
+  const logo = await loadImage("/aquinace-print.png");
+  const lw = 27;
+  const lh = (lw * 168) / 712;
+  if (logo) doc.addImage(logo, "PNG", W - M - lw, 2, lw, lh);
+  doc.setFontSize(6.3);
+  doc.text(`Generado el ${new Date().toLocaleDateString("es-PE", { day: "2-digit", month: "long", year: "numeric" })}`, W - M, 11.6, { align: "right" });
   doc.setDrawColor(...C.brand);
   doc.setLineWidth(0.4);
-  doc.line(M, 12.6, W - M, 12.6);
+  doc.line(M, 13, W - M, 13);
 
   /* ---------------- Paso 1 + Paso 3: formula strip ---------------- */
   let y = 16;
@@ -114,7 +109,7 @@ export async function exportDividendsPdf(opts: {
     doc.setDrawColor(...C.brand);
     doc.setLineWidth(0.3);
     doc.rect(x, yy - 3, 13, 4, "D");
-    doc.setTextColor(...C.brandDark);
+    doc.setTextColor(...C.ink);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(6.2);
     doc.text(`PASO ${n}`, x + 6.5, yy - 0.3, { align: "center" });
@@ -146,7 +141,7 @@ export async function exportDividendsPdf(opts: {
     doc.setDrawColor(...(b.strong ? C.brand : C.grid));
     doc.setLineWidth(b.strong ? 0.5 : 0.25);
     doc.rect(bx, by, bw, bh, "D");
-    const fg = b.strong ? C.brandDark : C.ink;
+    const fg = C.ink;
     const sub = C.muted;
     doc.setTextColor(...sub);
     doc.setFont("helvetica", "bold");
@@ -172,7 +167,7 @@ export async function exportDividendsPdf(opts: {
     }
     bx += bw;
     if (b.op) {
-      doc.setTextColor(...C.brandDark);
+      doc.setTextColor(...C.ink);
       doc.setFont("helvetica", "bold");
       doc.setFontSize(11);
       doc.text(b.op, bx + opW / 2, by + bh / 2 + 1.5, { align: "center" });
@@ -211,7 +206,7 @@ export async function exportDividendsPdf(opts: {
     didParseCell: (h) => {
       if (h.section === "head" && h.column.index === 0) h.cell.styles.halign = "left";
       if (h.section === "body" && h.row.index === 3) {
-        h.cell.styles.textColor = C.brandDark;
+        h.cell.styles.textColor = C.ink;
         h.cell.styles.fontStyle = "bold";
       }
     },
@@ -303,7 +298,7 @@ export async function exportDividendsPdf(opts: {
       if (h.section === "foot" && h.column.index === 1) h.cell.styles.halign = "left";
       if (h.section === "body" && h.row.index % 2 === 1) h.cell.styles.fillColor = C.zebra;
       if (h.section === "body" && h.column.index === months.length + 4) {
-        h.cell.styles.textColor = C.brandDark;
+        h.cell.styles.textColor = C.ink;
       }
     },
   });
@@ -313,7 +308,7 @@ export async function exportDividendsPdf(opts: {
   doc.setDrawColor(...C.brand);
   doc.setLineWidth(0.3);
   doc.rect(M, fy - 2.6, 13, 4, "D");
-  doc.setTextColor(...C.brandDark);
+  doc.setTextColor(...C.ink);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(6.2);
   doc.text("PASO 7", M + 6.5, fy + 0.1, { align: "center" });
