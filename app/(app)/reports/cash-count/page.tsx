@@ -5,6 +5,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import apiClient from "@/config/apiClient";
+import { ReportEmptyRow, ReportLoadingRows } from "@/components/reports/ReportTableState";
 import { AppContext } from "@/context/AppContext";
 import { exportToExcel, exportToPDF, ReportColumn } from "@/lib/reportExport";
 import {
@@ -35,13 +36,21 @@ export default function CashCountReportPage() {
   const [startMonth, setStartMonth] = useState(init.startVal);
   const [endMonth, setEndMonth] = useState(init.endVal);
   const [data, setData] = useState<IData>({ months: [], rows: [] });
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setFailed(false);
     apiClient
       .get(`/reports/cash-count/range?startDate=${monthValToISO(startMonth)}&endDate=${monthValToISO(endMonth, true)}`)
-      .then(r => setData(r.data))
-      .catch(() => {});
-  }, [startMonth, endMonth]);
+      .then(r => { if (!cancelled) setData(r.data); })
+      .catch(() => { if (!cancelled) setFailed(true); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [startMonth, endMonth, reload]);
 
   const period = rangeLabel(startMonth, endMonth);
   const monthOptions = generateMonthOptions();
@@ -141,8 +150,10 @@ export default function CashCountReportPage() {
                 </tr>
               </thead>
               <tbody>
-                {data.rows.length === 0 ? (
-                  <tr><td colSpan={8} className="text-center text-muted-foreground py-6">Sin registros</td></tr>
+                {loading ? (
+                  <ReportLoadingRows cols={8} />
+                ) : data.rows.length === 0 ? (
+                  <ReportEmptyRow cols={8} error={failed} onRetry={() => setReload(n => n + 1)} />
                 ) : data.rows.map(r => (
                   <tr key={r.month} className="hover:bg-muted/40">
                     <td className="sticky left-0 bg-background z-10 px-3 py-2 border-b font-medium">{monthFull(r.month)}</td>

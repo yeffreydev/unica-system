@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import apiClient from "@/config/apiClient";
+import { ReportLoadingRows } from "@/components/reports/ReportTableState";
 import { AppContext } from "@/context/AppContext";
 import { Fragment, useContext, useEffect, useRef, useState } from "react";
 import { ExpandButton, LoansGranted, useLoanIndex } from "./LoanBreakdown";
@@ -115,6 +116,7 @@ function ExpensesReportTable({ month }: { month?: string } = {}) {
     return new Date(y, mo + 1, 0, 23, 59, 59, 999);
   })();
   const [openRows, setOpenRows] = useState<Set<string>>(new Set());
+  const [loading, setLoading] = useState(true);
   const toggleRow = (id: string) => setOpenRows((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const [, setSelectedMonthLabel] = useState(defaultMonthLabel);
   const [searchTerm, setSearchTerm] = useState('');
@@ -127,7 +129,13 @@ function ExpensesReportTable({ month }: { month?: string } = {}) {
     const endOfMonth = new Date(year, month + 1, 0, 23, 59, 59, 999);
     const startOfDate = startOfMonth.toISOString();
     const endOfDate = endOfMonth.toISOString();
-    const res = await apiClient.get(`/reports/expenses?startOfDate=${startOfDate}&endOfDate=${endOfDate}`)
+    setLoading(true);
+    let res;
+    try {
+      res = await apiClient.get(`/reports/expenses?startOfDate=${startOfDate}&endOfDate=${endOfDate}`)
+    } finally {
+      if (id === requestId.current) setLoading(false);
+    }
     if (id !== requestId.current) return;
     if (res.data) {
       console.log(res.data)
@@ -230,6 +238,7 @@ function ExpensesReportTable({ month }: { month?: string } = {}) {
         </TableRow>
       </TableHeader>
       <TableBody>
+        {loading ? <ReportLoadingRows cols={11} /> : <>
         <TableRow>
           <TableCell className="min-w-[100px] w-fit whitespace-nowrap">{monthLabel}</TableCell>
           <TableCell className="min-w-[100px] w-fit whitespace-nowrap">{bank.bank.name}</TableCell>
@@ -292,6 +301,7 @@ function ExpensesReportTable({ month }: { month?: string } = {}) {
             </Fragment>
           )
         })}
+      </>}
       </TableBody>
       <TableFooter>
         <TableRow className="bg-gray-100 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">

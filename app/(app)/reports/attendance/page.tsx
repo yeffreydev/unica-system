@@ -6,6 +6,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import apiClient from "@/config/apiClient";
+import { ReportEmptyRow, ReportLoadingRows } from "@/components/reports/ReportTableState";
 import { AppContext } from "@/context/AppContext";
 import { exportToExcel, exportToPDF, ReportColumn } from "@/lib/reportExport";
 import {
@@ -53,13 +54,21 @@ export default function AttendanceReportPage() {
   const [endMonth, setEndMonth] = useState(init.endVal);
   const [search, setSearch] = useState("");
   const [data, setData] = useState<IData>({ months: [], rows: [], runsCount: {} });
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setFailed(false);
     apiClient
       .get(`/reports/attendance/range?startDate=${monthValToISO(startMonth)}&endDate=${monthValToISO(endMonth, true)}`)
-      .then(r => setData(r.data))
-      .catch(() => {});
-  }, [startMonth, endMonth]);
+      .then(r => { if (!cancelled) setData(r.data); })
+      .catch(() => { if (!cancelled) setFailed(true); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [startMonth, endMonth, reload]);
 
   const filtered = useMemo(
     () => data.rows.filter(r => `${r.name} ${r.lastname}`.toLowerCase().includes(search.toLowerCase())),
@@ -176,8 +185,10 @@ export default function AttendanceReportPage() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.length === 0 ? (
-                  <tr><td colSpan={4 + data.months.length + 4} className="text-center text-muted-foreground py-6">Sin registros</td></tr>
+                {loading ? (
+                  <ReportLoadingRows cols={4 + data.months.length + 4} />
+                ) : filtered.length === 0 ? (
+                  <ReportEmptyRow cols={4 + data.months.length + 4} error={failed} onRetry={() => setReload(n => n + 1)} />
                 ) : summary.map(r => (
                   <tr key={r.userId} className="hover:bg-muted/40">
                     <td className="sticky left-0 bg-background z-10 px-3 py-2 border-b font-medium">{r.name}</td>
