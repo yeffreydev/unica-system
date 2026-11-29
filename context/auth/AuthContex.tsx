@@ -55,6 +55,16 @@ interface AuthProviderProps {
   children: ReactNode;
 }
 
+/** true si el JWT ya venció (sin `exp` se considera vigente). */
+function isExpired(token: string): boolean {
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return typeof payload.exp === "number" && payload.exp * 1000 <= Date.now();
+  } catch {
+    return false;
+  }
+}
+
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [auth, setAuth] = useState<AuthState>(initialState.auth);
@@ -87,7 +97,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     // Un token entregado por el panel gana sobre la sesión guardada.
     const handoffToken = consumeHandoffToken();
     const authData = localStorage.getItem("auth") as string;
-    const token = handoffToken ?? (authData ? JSON.parse(authData).token : null);
+    let token = handoffToken ?? (authData ? JSON.parse(authData).token : null);
+    // Sesión vencida: directo al login, sin mostrar el panel un instante.
+    if (token && isExpired(token)) {
+      localStorage.removeItem("auth");
+      token = null;
+    }
 
     if (token) {
       apiClient.defaults.headers.common["Authorization"] = `Bearer ${token}`;
@@ -127,6 +142,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   }, [loading, auth.authenticated, pathname, router]);
 
+  // Solo se muestra lo que corresponde: el panel con sesión, las rutas
+  // públicas sin ella. Mientras redirige, una pantalla de carga.
+  const isPublicRoute = PUBLIC_ROUTES.some((route) => pathname.startsWith(route));
+  const ready = !loading && (auth.authenticated ? !isPublicRoute : isPublicRoute);
+
   return (
     <AuthContext.Provider
       value={{
@@ -136,7 +156,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         loading,
       }}
     >
-      {!loading && children}
+      {ready ? (
+        children
+      ) : (
+        <div className="flex h-screen w-screen items-center justify-center bg-background">
+          <span className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+        </div>
+      )}
     </AuthContext.Provider>
   );
 };

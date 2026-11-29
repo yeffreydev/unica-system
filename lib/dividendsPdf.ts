@@ -17,7 +17,10 @@ const C = {
   brandLine: [178, 226, 218] as [number, number, number],
   ink: [17, 24, 39] as [number, number, number],
   muted: [100, 116, 139] as [number, number, number],
-  zebra: [247, 250, 249] as [number, number, number],
+  zebra: [250, 251, 251] as [number, number, number],
+  // Impresión: todo claro, sin bloques de color.
+  head: [243, 246, 245] as [number, number, number],
+  grid: [214, 222, 220] as [number, number, number],
   white: [255, 255, 255] as [number, number, number],
   amber: [180, 83, 9] as [number, number, number],
 };
@@ -81,38 +84,37 @@ export async function exportDividendsPdf(opts: {
   const M = 8;
   const inner = W - M * 2;
 
-  /* ---------------- Header ---------------- */
-  doc.setFillColor(...C.brand);
-  doc.rect(0, 0, W, 17, "F");
-  doc.setFillColor(...C.brandDark);
-  doc.rect(0, 17, W, 0.8, "F");
+  /* ---------------- Header (claro, compacto) ---------------- */
   const logo = await loadImage("/icon-192.png");
-  if (logo) {
-    doc.setFillColor(...C.white);
-    doc.rect(M, 3, 11, 11, "F");
-    doc.addImage(logo, "PNG", M + 0.8, 3.8, 9.4, 9.4);
-  }
-  const tx = logo ? M + 14 : M;
-  doc.setTextColor(...C.white);
+  if (logo) doc.addImage(logo, "PNG", M, 3.2, 8, 8);
+  const tx = logo ? M + 10 : M;
+  doc.setTextColor(...C.ink);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(14);
-  doc.text("Distribución de utilidades", tx, 8.6);
+  doc.setFontSize(12.5);
+  doc.text("Distribución de utilidades", tx, 7.2);
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  doc.text(`${bankName}  ·  ${period}`, tx, 13.4);
+  doc.setFontSize(8);
+  doc.setTextColor(...C.muted);
+  doc.text(`${bankName}  ·  ${period}`, tx, 10.8);
+  doc.setTextColor(...C.brandDark);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
-  doc.text("aquí nace", W - M, 8.6, { align: "right" });
+  doc.setFontSize(10);
+  doc.text("aquí nace", W - M, 7.2, { align: "right" });
+  doc.setTextColor(...C.muted);
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(7);
-  doc.text(`Generado el ${new Date().toLocaleDateString("es-PE", { day: "2-digit", month: "long", year: "numeric" })}`, W - M, 13.4, { align: "right" });
+  doc.setFontSize(6.5);
+  doc.text(`Generado el ${new Date().toLocaleDateString("es-PE", { day: "2-digit", month: "long", year: "numeric" })}`, W - M, 10.8, { align: "right" });
+  doc.setDrawColor(...C.brand);
+  doc.setLineWidth(0.4);
+  doc.line(M, 12.6, W - M, 12.6);
 
   /* ---------------- Paso 1 + Paso 3: formula strip ---------------- */
-  let y = 21;
+  let y = 16;
   const stepTag = (n: string, label: string, x: number, yy: number) => {
-    doc.setFillColor(...C.brand);
-    doc.rect(x, yy - 3, 13, 4, "F");
-    doc.setTextColor(...C.white);
+    doc.setDrawColor(...C.brand);
+    doc.setLineWidth(0.3);
+    doc.rect(x, yy - 3, 13, 4, "D");
+    doc.setTextColor(...C.brandDark);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(6.2);
     doc.text(`PASO ${n}`, x + 6.5, yy - 0.3, { align: "center" });
@@ -133,7 +135,7 @@ export async function exportDividendsPdf(opts: {
     { title: "Utilidad 1 acción / mes", lines: [], value: perShareMonth.toFixed(6), strong: true },
   ];
   const by = y + 3;
-  const bh = 17;
+  const bh = 14;
   const opW = 4.2;
   const weights = [1.25, 1.25, 0.9, 1.25, 1.05, 0.85, 1.05];
   const totalW = inner - opW * (boxes.length - 1);
@@ -141,22 +143,16 @@ export async function exportDividendsPdf(opts: {
   let bx = M;
   boxes.forEach((b, i) => {
     const bw = (totalW * weights[i]) / wsum;
-    if (b.strong) {
-      doc.setFillColor(...C.brand);
-      doc.rect(bx, by, bw, bh, "F");
-    } else {
-      doc.setFillColor(...C.brandSoft);
-      doc.setDrawColor(...C.brandLine);
-      doc.setLineWidth(0.25);
-      doc.rect(bx, by, bw, bh, "FD");
-    }
-    const fg = b.strong ? C.white : C.ink;
-    const sub = b.strong ? C.white : C.muted;
+    doc.setDrawColor(...(b.strong ? C.brand : C.grid));
+    doc.setLineWidth(b.strong ? 0.5 : 0.25);
+    doc.rect(bx, by, bw, bh, "D");
+    const fg = b.strong ? C.brandDark : C.ink;
+    const sub = C.muted;
     doc.setTextColor(...sub);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(5.8);
     doc.text(b.title.toUpperCase(), bx + 2.2, by + 3.6);
-    let ly = by + 7;
+    let ly = by + 6.4;
     doc.setFont("helvetica", "normal");
     doc.setFontSize(6.2);
     b.lines.forEach(([k, v]) => {
@@ -164,15 +160,15 @@ export async function exportDividendsPdf(opts: {
       doc.text(k, bx + 2.2, ly);
       doc.setTextColor(...fg);
       doc.text(v, bx + bw - 2.2, ly, { align: "right" });
-      ly += 2.8;
+      ly += 2.5;
     });
     doc.setTextColor(...fg);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(b.lines.length ? 8.4 : 10.5);
-    doc.text(b.value, b.lines.length ? bx + bw - 2.2 : bx + bw / 2, by + bh - 2.6, { align: b.lines.length ? "right" : "center" });
+    doc.text(b.value, b.lines.length ? bx + bw - 2.2 : bx + bw / 2, by + bh - 2.1, { align: b.lines.length ? "right" : "center" });
     if (b.lines.length) {
-      doc.setDrawColor(...(b.strong ? C.white : C.brandLine));
-      doc.line(bx + 2.2, by + bh - 5.6, bx + bw - 2.2, by + bh - 5.6);
+      doc.setDrawColor(...C.grid);
+      doc.line(bx + 2.2, by + bh - 4.9, bx + bw - 2.2, by + bh - 4.9);
     }
     bx += bw;
     if (b.op) {
@@ -183,15 +179,15 @@ export async function exportDividendsPdf(opts: {
       bx += opW;
     }
   });
-  y = by + bh + 5;
+  y = by + bh + 4.2;
 
   /* ---------------- Paso 2 + Paso 4: per-month table ---------------- */
   stepTag("2", "Acciones de cada mes × meses que \"trabajó\" cada acción = acciones-mes", M, y);
   stepTag("4", "Utilidad de una acción según los meses trabajados", M + inner * 0.55, y);
   y += 2;
 
-  const nameW = 44;
-  const tailW = 40;
+  const nameW = 54;
+  const tailW = 46;
   const monthW = (inner - nameW - tailW) / months.length;
   const columnStyles: Record<number, object> = { 0: { cellWidth: nameW, halign: "left", fontStyle: "bold" } };
   months.forEach((_, i) => (columnStyles[i + 1] = { cellWidth: monthW, halign: "right" }));
@@ -209,21 +205,18 @@ export async function exportDividendsPdf(opts: {
     head: [["Mes", ...months.map((mo) => mo.label), "Total"]],
     body: stepRows,
     theme: "plain",
-    styles: { font: "helvetica", fontSize: 6.2, cellPadding: { top: 0.9, bottom: 0.9, left: 1.2, right: 1.2 }, textColor: C.ink, lineColor: C.brandLine, lineWidth: 0 },
-    headStyles: { fillColor: C.brandDark, textColor: C.white, fontStyle: "bold", halign: "right" },
+    styles: { font: "helvetica", fontSize: 6, cellPadding: { top: 0.6, bottom: 0.6, left: 1.1, right: 1.1 }, textColor: C.ink, lineColor: C.grid, lineWidth: 0.1 },
+    headStyles: { fillColor: C.head, textColor: C.ink, fontStyle: "bold", halign: "right" },
     columnStyles,
     didParseCell: (h) => {
       if (h.section === "head" && h.column.index === 0) h.cell.styles.halign = "left";
       if (h.section === "body" && h.row.index === 3) {
-        h.cell.styles.fillColor = C.brandSoft;
         h.cell.styles.textColor = C.brandDark;
         h.cell.styles.fontStyle = "bold";
-      } else if (h.section === "body" && h.row.index % 2 === 1) {
-        h.cell.styles.fillColor = C.zebra;
       }
     },
   });
-  y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 5;
+  y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4.2;
 
   /* ---------------- Paso 5 + 6: members matrix ---------------- */
   stepTag("5", "Acciones del socio en cada mes × utilidad de una acción de ese mes", M, y);
@@ -253,20 +246,21 @@ export async function exportDividendsPdf(opts: {
   };
 
   // Fit the whole matrix in what is left of the page.
-  const footerH = 9;
-  const avail = H - y - footerH - 7; // 7 ≈ header row
-  const rowH = Math.min(7.2, avail / (rows.length + 1));
-  const fs = Math.max(4.2, Math.min(6.4, (rowH - 0.8) / 0.82));
+  const footerH = 7;
+  const avail = H - y - footerH - 5; // 5 ≈ header row
+  const rowH = Math.min(8, avail / (rows.length + 1));
+  const fs = Math.max(4.4, Math.min(7, (rowH - 0.6) / 0.8));
 
   const tW = tailW / 3;
+  const payW = tW + 4;
   const mCols: Record<number, object> = {
     0: { cellWidth: 5, halign: "center", textColor: C.muted },
     1: { cellWidth: nameW - 5, halign: "left", fontStyle: "bold" },
   };
   months.forEach((_, i) => (mCols[i + 2] = { cellWidth: monthW, halign: "right" }));
-  mCols[months.length + 2] = { cellWidth: tW, halign: "right" };
-  mCols[months.length + 3] = { cellWidth: tW, halign: "right" };
-  mCols[months.length + 4] = { cellWidth: tW, halign: "right", fontStyle: "bold" };
+  mCols[months.length + 2] = { cellWidth: tW - 2, halign: "right" };
+  mCols[months.length + 3] = { cellWidth: tW - 2, halign: "right" };
+  mCols[months.length + 4] = { cellWidth: payW, halign: "right", fontStyle: "bold" };
 
   const two = (a: string, b: string) => `${a}\n${b}`;
   autoTable(doc, {
@@ -293,34 +287,33 @@ export async function exportDividendsPdf(opts: {
     styles: {
       font: "helvetica",
       fontSize: fs,
-      cellPadding: { top: 0.4, bottom: 0.4, left: 1, right: 1 },
+      cellPadding: { top: 0.3, bottom: 0.3, left: 1, right: 1 },
       textColor: C.ink,
       valign: "middle",
       minCellHeight: rowH,
       overflow: "ellipsize",
+      lineColor: C.grid,
+      lineWidth: 0.1,
     },
-    headStyles: { fillColor: C.brandDark, textColor: C.white, fontStyle: "bold", halign: "right", minCellHeight: 5 },
-    footStyles: { fillColor: C.brand, textColor: C.white, fontStyle: "bold", halign: "right" },
+    headStyles: { fillColor: C.head, textColor: C.ink, fontStyle: "bold", halign: "right", minCellHeight: 4.5 },
+    footStyles: { fillColor: C.head, textColor: C.ink, fontStyle: "bold", halign: "right" },
     columnStyles: mCols,
     didParseCell: (h) => {
       if (h.section === "head" && h.column.index <= 1) h.cell.styles.halign = h.column.index === 0 ? "center" : "left";
       if (h.section === "foot" && h.column.index === 1) h.cell.styles.halign = "left";
       if (h.section === "body" && h.row.index % 2 === 1) h.cell.styles.fillColor = C.zebra;
       if (h.section === "body" && h.column.index === months.length + 4) {
-        h.cell.styles.fillColor = C.brandSoft;
         h.cell.styles.textColor = C.brandDark;
       }
     },
   });
 
   /* ---------------- Footer: Paso 7 ---------------- */
-  const fy = H - 5.5;
-  doc.setDrawColor(...C.brandLine);
+  const fy = H - 4;
+  doc.setDrawColor(...C.brand);
   doc.setLineWidth(0.3);
-  doc.line(M, fy - 3.5, W - M, fy - 3.5);
-  doc.setFillColor(...C.brand);
-  doc.rect(M, fy - 2.6, 13, 4, "F");
-  doc.setTextColor(...C.white);
+  doc.rect(M, fy - 2.6, 13, 4, "D");
+  doc.setTextColor(...C.brandDark);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(6.2);
   doc.text("PASO 7", M + 6.5, fy + 0.1, { align: "center" });

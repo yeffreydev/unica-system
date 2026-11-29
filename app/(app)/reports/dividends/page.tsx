@@ -7,10 +7,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import apiClient from "@/config/apiClient";
 
 
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { AppContext } from "@/context/AppContext";
 import { exportDividendsPdf } from "@/lib/dividendsPdf";
-import { FileDown, Loader2 } from "lucide-react";
+import { CalendarRange, FileDown, Loader2 } from "lucide-react";
 import { transformPartnersProfits } from "./utils";
 import { DividendsTable } from "./Table";
 import { IProfitsResponse } from "./types";
@@ -20,47 +20,27 @@ const months = [
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
 ];
 
-const generateMonthOptions = () => {
-  const options = [];
-  const startYear = 2024;
-  const startMonth = 0; // January
-  const currentDate = new Date();
-  const currentYear = currentDate.getFullYear();
-  const currentMonth = currentDate.getMonth();
+interface Period { start: string; end: string; current: boolean }
 
-  for (let year = startYear; year <= currentYear; year++) {
-    const startM = year === startYear ? startMonth : 0;
-    const endM = year === currentYear ? currentMonth : 11;
-    for (let month = startM; month <= endM; month++) {
-      options.push({ value: `${year}-${month}`, label: `${months[month]} ${year}` });
-    }
-  }
-  return options;
+/** "YYYY-M" (M 0-11) -> "Diciembre 2025" */
+const label = (v: string) => {
+  const [y, m] = v.split('-').map(Number);
+  return `${months[m]} ${y}`;
+};
+const shortLabel = (v: string) => {
+  const [y, m] = v.split('-').map(Number);
+  return `${months[m].slice(0, 3)} ${y}`;
 };
 
-
-
 export default function DividendsPage() {
-  const currentDate = new Date();
-  const currentYear = currentDate.getFullYear();
-  // const currentMonth = currentDate.getMonth();
-  const oneYearAgo = new Date(currentDate);
-  oneYearAgo.setFullYear(currentYear - 1);
-  const startYear = oneYearAgo.getFullYear();
-  const startMon = oneYearAgo.getMonth();
-  const defaultStartMonth = `${startYear}-${startMon}`;
-  const [startMonth, setStartMonth] = useState(defaultStartMonth);
-  const monthOptions = generateMonthOptions();
-
-  // Calculate end month automatically (12 months after start)
-  const calculateEndMonth = (start: string) => {
-    const [year, month] = start.split('-').map(Number);
-    const startDate = new Date(year, month, 1);
-    startDate.setMonth(startDate.getMonth() + 12);
-    return `${startDate.getFullYear()}-${startDate.getMonth()}`;
-  };
-
-  const endMonth = calculateEndMonth(startMonth);
+  // El período sale de Configuración → "Mes de cierre de utilidades": va de
+  // ese mes (acciones acumuladas) al mismo mes del año siguiente. Se carga
+  // solo el período en curso; los anteriores, con "Ver otros años".
+  const [periods, setPeriods] = useState<Period[]>([]);
+  const [selected, setSelected] = useState<Period | null>(null);
+  const [showOthers, setShowOthers] = useState(false);
+  const startMonth = selected?.start ?? '';
+  const endMonth = selected?.end ?? '';
 
   const [dividendsData, setDividendsData] = useState<IProfitsResponse>({
     partners: [],
@@ -69,29 +49,33 @@ export default function DividendsPage() {
     shares: {}
   });
 
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const fetchProfits = async () => {
+  useEffect(() => {
+    apiClient
+      .get<{ closeMonth: number; periods: Period[] }>('/profits/periods')
+      .then((res) => {
+        setPeriods(res.data.periods ?? []);
+        setSelected(res.data.periods?.[0] ?? null);
+      })
+      .catch(() => setIsLoading(false));
+  }, []);
+
+  useEffect(() => {
+    if (!selected) return;
+    let cancelled = false;
     setIsLoading(true);
-    const [startYear, startMon] = startMonth.split('-').map(Number);
-    const [endYear, endMon] = endMonth.split('-').map(Number);
+    const [startYear, startMon] = selected.start.split('-').map(Number);
+    const [endYear, endMon] = selected.end.split('-').map(Number);
     const startOfDate = new Date(startYear, startMon, 1, 0, 0, 0, 0).toISOString();
     const endOfDate = new Date(endYear, endMon + 1, 0, 23, 59, 59, 999).toISOString();
-    try {
-      const res = await apiClient.get(`/profits?startOfDate=${startOfDate}&endOfDate=${endOfDate}`);
-      if (res.data) {
-        setDividendsData(res.data)
-      }
-    } catch (error) {
-      console.error('Error fetching profits:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleStartMonthChange = (value: string) => {
-    setStartMonth(value);
-  };
+    apiClient
+      .get(`/profits?startOfDate=${startOfDate}&endOfDate=${endOfDate}`)
+      .then((res) => { if (!cancelled && res.data) setDividendsData(res.data); })
+      .catch((error) => console.error('Error fetching profits:', error))
+      .finally(() => { if (!cancelled) setIsLoading(false); });
+    return () => { cancelled = true; };
+  }, [selected]);
 
   const [isStepsModalOpen, setIsStepsModalOpen] = useState(false)
   const [currentStep, setCurrentStep] = useState(1)
@@ -152,30 +136,26 @@ export default function DividendsPage() {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="flex gap-2">
-            <div className="flex gap-2 flex-1">
-              <Select value={startMonth} onValueChange={handleStartMonthChange}>
-                <SelectTrigger className="w-[200px]">
-                  <SelectValue placeholder="Mes inicio" />
-                </SelectTrigger>
-                <SelectContent>
-                  {monthOptions.map(option => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span>Período: 12 meses</span>
-                <span>•</span>
-                <span>Hasta: {(() => {
-                  const [year, month] = endMonth.split('-').map(Number);
-                  return `${months[month]} ${year}`;
-                })()}</span>
-              </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 flex-1 min-w-0">
+              <CalendarRange className="h-4 w-4 text-muted-foreground shrink-0" />
+              <span className="text-sm font-semibold">
+                {selected ? `${label(selected.start)} – ${label(selected.end)}` : 'Cargando período…'}
+              </span>
+              {selected?.current && (
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary">En curso · al día de hoy</span>
+              )}
+              {selected && (
+                <span className="text-xs text-muted-foreground">
+                  Acciones acumuladas a {shortLabel(selected.start)} · ganancias hasta {shortLabel(selected.end)}
+                </span>
+              )}
             </div>
-            <Button onClick={fetchProfits}>Aplicar filtros</Button>
+            {periods.length > 1 && (
+              <Button variant="outline" onClick={() => setShowOthers((v) => !v)}>
+                {showOthers ? 'Ocultar otros años' : 'Ver otros años'}
+              </Button>
+            )}
             <Button
               variant="outline"
               onClick={handleExportPdf}
@@ -186,6 +166,20 @@ export default function DividendsPage() {
               Descargar PDF
             </Button>
           </div>
+          {showOthers && (
+            <div className="flex flex-wrap gap-2 mt-3">
+              {periods.map((p) => (
+                <Button
+                  key={p.start}
+                  size="sm"
+                  variant={selected?.start === p.start ? 'default' : 'outline'}
+                  onClick={() => setSelected(p)}
+                >
+                  {shortLabel(p.start)} – {shortLabel(p.end)}{p.current ? ' (en curso)' : ''}
+                </Button>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
       
