@@ -7,7 +7,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import apiClient from "@/config/apiClient";
 
 
-import {  useState } from "react";
+import { useContext, useState } from "react";
+import { AppContext } from "@/context/AppContext";
+import { exportDividendsPdf } from "@/lib/dividendsPdf";
+import { FileDown, Loader2 } from "lucide-react";
 import { transformPartnersProfits } from "./utils";
 import { DividendsTable } from "./Table";
 import { IProfitsResponse } from "./types";
@@ -95,6 +98,21 @@ export default function DividendsPage() {
 
 
   const transformedData = transformPartnersProfits(dividendsData,startMonth,endMonth);
+  const { bank } = useContext(AppContext);
+  const [exporting, setExporting] = useState(false);
+  const handleExportPdf = async () => {
+    setExporting(true);
+    try {
+      await exportDividendsPdf({
+        bankName: bank?.bank?.name ?? "Asociación",
+        startMonth,
+        endMonth,
+        result: transformedData,
+      });
+    } finally {
+      setExporting(false);
+    }
+  };
  
 
   return (
@@ -158,6 +176,15 @@ export default function DividendsPage() {
               </div>
             </div>
             <Button onClick={fetchProfits}>Aplicar filtros</Button>
+            <Button
+              variant="outline"
+              onClick={handleExportPdf}
+              disabled={exporting || isLoading || dividendsData.partners.length === 0}
+              title={dividendsData.partners.length === 0 ? "Primero aplica los filtros" : "Descargar en una hoja"}
+            >
+              {exporting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <FileDown className="h-4 w-4 mr-2" />}
+              Descargar PDF
+            </Button>
           </div>
         </CardContent>
       </Card>
