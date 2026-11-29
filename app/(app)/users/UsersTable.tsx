@@ -18,7 +18,6 @@ import {
   ChevronDown,
   Edit,
   MoreHorizontal,
-  Trash,
   Smartphone,
 } from "lucide-react";
 
@@ -197,11 +196,6 @@ export function UsersTable() {
                 <Smartphone />
                 {invitingUserId === user.id ? "Enviando..." : "Invitar a Aqui Nace"}
               </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => handleDelete(user.id)}>
-                <Trash />
-                Eliminar
-              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         );
@@ -241,18 +235,6 @@ export function UsersTable() {
       setData([]);
     };
   }, []);
-
-  const handleDelete = async (id: string) => {
-    const confirm =
-      window && window.confirm("¿Estás seguro de eliminar este usuario?");
-    if (!confirm) {
-      return;
-    }
-    const res = await apiClient.delete(`/users/${id}`);
-    if (res.status === 200) {
-      setData((prevData) => prevData.filter((user) => user.id !== id));
-    }
-  };
 
   return (
     <div className="w-full">
