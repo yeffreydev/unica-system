@@ -49,12 +49,12 @@ export function RecentDeposits({ deposits }: RecentDepositsProps) {
         >
           <Avatar className="h-9 w-9 border">
             <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">
-              {getInitials(deposit.user.name, deposit.user.lastname)}
+              {getInitials(deposit.user?.name ?? "A", deposit.user?.lastname ?? "")}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium truncate">
-              {deposit.user.name} {deposit.user.lastname}
+              {deposit.user ? `${deposit.user.name} ${deposit.user.lastname}` : "Asociación"}
             </p>
             <p className="text-xs text-muted-foreground">{formatDate(deposit.createdAt)}</p>
           </div>

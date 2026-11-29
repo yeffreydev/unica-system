@@ -661,12 +661,12 @@ export default function Dashboard() {
                       </span>
                       <Avatar className="h-7 w-7 border">
                         <AvatarFallback className="bg-primary/10 text-primary text-[10px] font-semibold">
-                          {getInitials(u.user.name, u.user.lastname)}
+                          {getInitials(u.user?.name ?? "A", u.user?.lastname ?? "")}
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-medium truncate">
-                          {u.user.name} {u.user.lastname}
+                          {u.user ? `${u.user.name} ${u.user.lastname}` : "Asociación"}
                         </p>
                       </div>
                       <span className="text-xs font-semibold whitespace-nowrap">
@@ -721,12 +721,12 @@ export default function Dashboard() {
                     <div className="flex items-center gap-2">
                       <Avatar className="h-7 w-7 border">
                         <AvatarFallback className="bg-primary/10 text-primary text-[10px] font-semibold">
-                          {getInitials(inst.user.name, inst.user.lastname)}
+                          {getInitials(inst.user?.name ?? "A", inst.user?.lastname ?? "")}
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-medium truncate">
-                          {inst.user.name} {inst.user.lastname}
+                          {inst.user ? `${inst.user.name} ${inst.user.lastname}` : "Asociación"}
                         </p>
                         {inst.installmentNumber != null && (
                           <p className="text-[10px] text-muted-foreground">

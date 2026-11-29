@@ -63,12 +63,12 @@ export function RecentSales({ loans }: RecentSalesProps) {
           >
             <Avatar className="h-9 w-9 border">
               <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">
-                {getInitials(loan.user.name, loan.user.lastname)}
+                {getInitials(loan.user?.name ?? "A", loan.user?.lastname ?? "")}
               </AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">
-                {loan.user.name} {loan.user.lastname}
+                {loan.user ? `${loan.user.name} ${loan.user.lastname}` : "Asociación"}
               </p>
               <div className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground">{formatDate(loan.createdAt)}</span>
