@@ -110,6 +110,10 @@ function ExpensesReportTable({ month }: { month?: string } = {}) {
   })();
   const requestId = useRef(0);
   const loanIndex = useLoanIndex();
+  const monthEnd = (() => {
+    const [y, mo] = selectedMonth.split('-').map(Number);
+    return new Date(y, mo + 1, 0, 23, 59, 59, 999);
+  })();
   const [openRows, setOpenRows] = useState<Set<string>>(new Set());
   const toggleRow = (id: string) => setOpenRows((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const [, setSelectedMonthLabel] = useState(defaultMonthLabel);
@@ -280,6 +284,7 @@ function ExpensesReportTable({ month }: { month?: string } = {}) {
                   <LoansGranted
                     loans={userLoanList.map((l) => ({ id: l.id ?? "", amount: Number(l.amount), date: l.date as unknown as string }))}
                     index={loanIndex}
+                    asOf={monthEnd}
                   />
                 </TableCell>
               </TableRow>

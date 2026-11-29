@@ -12,6 +12,16 @@ export interface LoanRef {
   date: string;
   /** 1 = oldest loan of the member; the most recent has the highest number. */
   number: number;
+  /** Capital payments of the loan, oldest first. */
+  payments: { date: number; amount: number }[];
+}
+
+/** Outstanding balance of a loan at the end of `asOf` (amount minus capital paid until then). */
+export function balanceAt(ref: LoanRef | undefined, asOf: Date): number | null {
+  if (!ref) return null;
+  const t = asOf.getTime();
+  const paid = ref.payments.reduce((s, p) => (p.date <= t ? s + p.amount : s), 0);
+  return Math.max(0, Math.round((ref.amount - paid) * 100) / 100);
 }
 
 interface RawLoan {
@@ -28,10 +38,19 @@ export function useLoanIndex() {
   const [index, setIndex] = useState<Record<string, LoanRef>>({});
   useEffect(() => {
     let alive = true;
-    apiClient
-      .get<RawLoan[]>("/loans")
-      .then((res) => {
+    Promise.all([
+      apiClient.get<RawLoan[]>("/loans"),
+      apiClient
+        .get<{ loanId?: string | null; amount: number; date: string; deletedAt?: string | null }[]>("/incomes/loan-payments")
+        .catch(() => ({ data: [] as { loanId?: string | null; amount: number; date: string; deletedAt?: string | null }[] })),
+    ])
+      .then(([res, pays]) => {
         if (!alive) return;
+        const paysByLoan: Record<string, { date: number; amount: number }[]> = {};
+        for (const p of pays.data ?? []) {
+          if (!p.loanId || p.deletedAt) continue;
+          (paysByLoan[p.loanId] ??= []).push({ date: new Date(p.date).getTime(), amount: Number(p.amount) || 0 });
+        }
         const byUser: Record<string, RawLoan[]> = {};
         for (const l of res.data ?? []) {
           if (l.deletedAt) continue;
@@ -46,7 +65,14 @@ export function useLoanIndex() {
                 new Date(a.createdAt ?? 0).getTime() - new Date(b.createdAt ?? 0).getTime(),
             )
             .forEach((l, i) => {
-              out[l.id] = { id: l.id, userId: l.userId, amount: Number(l.amount), date: l.date, number: i + 1 };
+              out[l.id] = {
+                id: l.id,
+                userId: l.userId,
+                amount: Number(l.amount),
+                date: l.date,
+                number: i + 1,
+                payments: (paysByLoan[l.id] ?? []).sort((a, b) => a.date - b.date),
+              };
             });
         }
         setIndex(out);
@@ -87,7 +113,7 @@ interface PaymentLike {
 }
 
 /** Ingresos: capital e interés pagados en el mes, agrupados por préstamo. */
-export function PaymentsByLoan({ payments, index }: { payments: PaymentLike[]; index: Record<string, LoanRef> }) {
+export function PaymentsByLoan({ payments, index, asOf }: { payments: PaymentLike[]; index: Record<string, LoanRef>; asOf: Date }) {
   const groups = new Map<string, { ref?: LoanRef; label: string; capital: number; interest: number }>();
   for (const p of payments) {
     const ref = p.loanId ? index[p.loanId] : undefined;
@@ -113,6 +139,7 @@ export function PaymentsByLoan({ payments, index }: { payments: PaymentLike[]; i
             <th className="px-3 py-2 font-medium">Monto / fecha</th>
             <th className="px-3 py-2 text-right font-medium">Capital pagado</th>
             <th className="px-3 py-2 text-right font-medium">Interés pagado</th>
+            <th className="px-3 py-2 text-right font-medium">Saldo vigente</th>
           </tr>
         </thead>
         <tbody>
@@ -124,6 +151,7 @@ export function PaymentsByLoan({ payments, index }: { payments: PaymentLike[]; i
               </td>
               <td className="px-3 py-1.5 text-right tabular-nums">{money(g.capital)}</td>
               <td className="px-3 py-1.5 text-right tabular-nums">{money(g.interest)}</td>
+              <SaldoCell value={balanceAt(g.ref, asOf)} />
             </tr>
           ))}
         </tbody>
@@ -133,7 +161,7 @@ export function PaymentsByLoan({ payments, index }: { payments: PaymentLike[]; i
 }
 
 /** Egresos: préstamos otorgados en el mes, con su número. */
-export function LoansGranted({ loans, index }: { loans: { id: string; amount: number; date: string | Date }[]; index: Record<string, LoanRef> }) {
+export function LoansGranted({ loans, index, asOf }: { loans: { id: string; amount: number; date: string | Date }[]; index: Record<string, LoanRef>; asOf: Date }) {
   const rows = [...loans].sort((a, b) => (index[a.id]?.number ?? 999) - (index[b.id]?.number ?? 999));
   return (
     <div className="rounded-md border bg-muted/30">
@@ -143,6 +171,7 @@ export function LoansGranted({ loans, index }: { loans: { id: string; amount: nu
             <th className="px-3 py-2 font-medium">Préstamo</th>
             <th className="px-3 py-2 font-medium">Fecha</th>
             <th className="px-3 py-2 text-right font-medium">Monto</th>
+            <th className="px-3 py-2 text-right font-medium">Saldo vigente</th>
           </tr>
         </thead>
         <tbody>
@@ -151,10 +180,25 @@ export function LoansGranted({ loans, index }: { loans: { id: string; amount: nu
               <td className="px-3 py-1.5 font-medium">{index[l.id] ? `Préstamo #${index[l.id].number}` : "Préstamo"}</td>
               <td className="px-3 py-1.5 text-muted-foreground">{fmtDate(l.date)}</td>
               <td className="px-3 py-1.5 text-right tabular-nums">{money(Number(l.amount))}</td>
+              <SaldoCell value={balanceAt(index[l.id], asOf)} />
             </tr>
           ))}
         </tbody>
       </table>
     </div>
+  );
+}
+
+function SaldoCell({ value }: { value: number | null }) {
+  return (
+    <td className="px-3 py-1.5 text-right tabular-nums font-medium">
+      {value === null ? (
+        "—"
+      ) : value === 0 ? (
+        <span className="text-emerald-600 dark:text-emerald-400">Cancelado</span>
+      ) : (
+        money(value)
+      )}
+    </td>
   );
 }

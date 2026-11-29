@@ -144,6 +144,10 @@ function IncomesReportTable({ month }: { month?: string } = {}) {
   })();
   const requestId = useRef(0);
   const loanIndex = useLoanIndex();
+  const monthEnd = (() => {
+    const [y, mo] = selectedMonth.split('-').map(Number);
+    return new Date(y, mo + 1, 0, 23, 59, 59, 999);
+  })();
   const [openRows, setOpenRows] = useState<Set<string>>(new Set());
   const toggleRow = (id: string) => setOpenRows((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const [, setSelectedMonthLabel] = useState(defaultMonthLabel);
@@ -321,6 +325,7 @@ function IncomesReportTable({ month }: { month?: string } = {}) {
                 <PaymentsByLoan
                   payments={userLoanPayments.map((p) => ({ ...p, loanId: (p as { loanId?: string | null }).loanId ?? null }))}
                   index={loanIndex}
+                  asOf={monthEnd}
                 />
               </TableCell>
             </TableRow>
