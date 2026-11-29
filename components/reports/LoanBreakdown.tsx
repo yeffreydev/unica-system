@@ -147,7 +147,19 @@ export function PaymentsByLoan({ payments, index, asOf }: { payments: PaymentLik
             <tr key={i} className="border-t">
               <td className="px-3 py-1.5 font-medium">{g.label}</td>
               <td className="px-3 py-1.5 text-muted-foreground">
-                {g.ref ? `${money(g.ref.amount)} · ${fmtDate(g.ref.date)}` : "—"}
+                {g.ref ? (
+                  <>
+                    {money(g.ref.amount)} · {fmtDate(g.ref.date)}{" "}
+                    {(() => {
+                      const prev = balanceAt(g.ref, new Date(new Date(asOf.getFullYear(), asOf.getMonth(), 1).getTime() - 1));
+                      return prev !== null && new Date(g.ref.date).getTime() < new Date(asOf.getFullYear(), asOf.getMonth(), 1).getTime() ? (
+                        <span className="text-foreground">(saldo anterior {money(prev)})</span>
+                      ) : null;
+                    })()}
+                  </>
+                ) : (
+                  "—"
+                )}
               </td>
               <td className="px-3 py-1.5 text-right tabular-nums">{money(g.capital)}</td>
               <td className="px-3 py-1.5 text-right tabular-nums">{money(g.interest)}</td>
