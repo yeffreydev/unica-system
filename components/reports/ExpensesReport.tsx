@@ -14,7 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import apiClient from "@/config/apiClient";
 import { AppContext } from "@/context/AppContext";
-import { useContext, useEffect, useRef, useState } from "react";
+import { Fragment, useContext, useEffect, useRef, useState } from "react";
+import { ExpandButton, LoansGranted, useLoanIndex } from "./LoanBreakdown";
 import { FileText, FileSpreadsheet } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import { IDataStateExpenses } from "@/app/(app)/reports/expenses/types";
@@ -108,6 +109,9 @@ function ExpensesReportTable({ month }: { month?: string } = {}) {
     return `${months[m]} ${y}`;
   })();
   const requestId = useRef(0);
+  const loanIndex = useLoanIndex();
+  const [openRows, setOpenRows] = useState<Set<string>>(new Set());
+  const toggleRow = (id: string) => setOpenRows((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const [, setSelectedMonthLabel] = useState(defaultMonthLabel);
   const [searchTerm, setSearchTerm] = useState('');
   const { bank } = useContext(AppContext)
@@ -245,12 +249,20 @@ function ExpensesReportTable({ month }: { month?: string } = {}) {
           const userSocialFundsSocial = data.socialFunds.filter(item => item.userId === user.id && item.socialFunds.name === 'SOCIAL').reduce((acum, item) => acum + item.amount, 0);
           const userOthers = data.others.filter(item => item.userId === user.id).reduce((acum, item) => acum + item.amount, 0);
           // const userTotal = userWithdrawals + userLoans + userPayouts + userAdministrative + userDividends + userSocialFundsLegal + userSocialFundsSocial + userOthers;
+          const userLoanList = data.loans.filter(item => item.userId === user.id);
+          const isOpen = openRows.has(user.id);
           return (
-            <TableRow key={user.id}>
+            <Fragment key={user.id}>
+            <TableRow>
               <TableCell className="min-w-[100px] w-fit whitespace-nowrap">{monthLabel}</TableCell>
               <TableCell className="min-w-[100px] w-fit whitespace-nowrap">
-                <div>{user.lastname},</div>
-                <div>{user.name}</div>
+                <div className="flex items-start">
+                  <ExpandButton open={isOpen} onClick={() => toggleRow(user.id)} disabled={userLoanList.length === 0} />
+                  <div>
+                    <div>{user.lastname},</div>
+                    <div>{user.name}</div>
+                  </div>
+                </div>
               </TableCell>
               <TableCell className="min-w-[100px] w-fit whitespace-nowrap">{formatCurrency(userWithdrawals)}</TableCell>
               <TableCell className="min-w-[100px] w-fit whitespace-nowrap">{formatCurrency(userLoans)}</TableCell>
@@ -262,6 +274,17 @@ function ExpensesReportTable({ month }: { month?: string } = {}) {
               <TableCell className="min-w-[100px] w-fit whitespace-nowrap">{formatCurrency(userOthers)}</TableCell>
               {/* <TableCell className="min-w-[100px] w-fit whitespace-nowrap">{formatCurrency(userTotal)}</TableCell> */}
             </TableRow>
+            {isOpen && (
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={10} className="pt-0 pb-3 pl-12">
+                  <LoansGranted
+                    loans={userLoanList.map((l) => ({ id: l.id ?? "", amount: Number(l.amount), date: l.date as unknown as string }))}
+                    index={loanIndex}
+                  />
+                </TableCell>
+              </TableRow>
+            )}
+            </Fragment>
           )
         })}
       </TableBody>
