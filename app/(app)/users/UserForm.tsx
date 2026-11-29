@@ -79,6 +79,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
       .optional()
       .or(z.literal("")),
     orgRoleId: z.string().optional().or(z.literal("")),
+    retiredAt: z.string().optional().or(z.literal("")),
   });
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -90,6 +91,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
       email: user?.email || "",
       phone: user?.phone || "",
       orgRoleId: user?.orgRoleId || user?.orgRole?.id || "",
+      retiredAt: user?.retiredAt ? String(user.retiredAt).slice(0, 10) : "",
     },
   });
 
@@ -103,6 +105,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
         email: user.email || "",
         phone: user.phone || "",
         orgRoleId: user.orgRoleId || user.orgRole?.id || "",
+        retiredAt: user.retiredAt ? String(user.retiredAt).slice(0, 10) : "",
       });
     }
   }, [user, form]);
@@ -110,7 +113,8 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
   async function createPostUser(data: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     try {
-      const res = await apiClient.post("/users", data);
+      const { retiredAt: _retiredAt, ...createData } = data;
+      const res = await apiClient.post("/users", createData);
       console.log("Respuesta del servidor:", res);
       if (res.status === 201) {
         onSuccess ? onSuccess() : window?.location.reload();
@@ -129,7 +133,10 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
     if (!user?.id) return;
     setIsSubmitting(true);
     try {
-      const res = await apiClient.put(`/users/${user.id}`, data);
+      const res = await apiClient.put(`/users/${user.id}`, {
+        ...data,
+        retiredAt: data.retiredAt ? `${data.retiredAt}T05:00:00.000Z` : null,
+      });
       console.log("Respuesta del servidor:", res);
       if (res.status === 200) {
         onSuccess ? onSuccess() : window?.location.reload();
@@ -378,6 +385,28 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
                         </FormItem>
                       )}
                     />
+
+                    {isEditMode && (
+                    <FormField
+                      control={form.control}
+                      name="retiredAt"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-medium text-foreground">
+                            Fecha de retiro
+                          </FormLabel>
+                          <FormControl>
+                            <Input type="date" className="h-12 theme-input" {...field} />
+                          </FormControl>
+                          <FormDescription className="text-xs text-muted-foreground">
+                            Si el socio se retiró, no participa en los repartos de utilidades cuyo
+                            período empieza en o después de esta fecha. Déjalo vacío si sigue activo.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    )}
 
                     <FormField
                       control={form.control}

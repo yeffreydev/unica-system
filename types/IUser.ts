@@ -21,6 +21,8 @@ export interface IUser {
   createdAt?: string;
   updatedAt?: string;
   deletedAt?: string | null;
+  /** Desde esta fecha el socio no participa en nuevos repartos de utilidades. */
+  retiredAt?: string | null;
 }
 
 export const isActiveUser = (user: { deletedAt?: string | null; dni?: string; name?: string }) =>
