@@ -41,8 +41,8 @@ export function UserDialog({
           )}
         </DialogTrigger>
       )}
-      <DialogContent className="sm:max-w-[425px] bg-background">
-        <DialogHeader>
+      <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-xl max-h-[90vh] overflow-y-auto bg-background p-0 gap-0">
+        <DialogHeader className="sr-only">
           <DialogTitle>
             {/* {isEdit ? "Editar Usuario" : "Nuevo Usuario"} */}
           </DialogTitle>

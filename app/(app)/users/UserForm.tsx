@@ -175,12 +175,12 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
   };
 
   const StepIndicator = () => (
-    <div className="flex items-center justify-center mb-10 w-full max-w-sm mx-auto">
+    <div className="flex items-center justify-center mb-7 w-full max-w-xs mx-auto">
       <div className="flex items-center w-full">
         {/* Step 1 */}
         <div className="flex flex-col items-center relative flex-1">
           <div
-            className={`flex items-center justify-center w-12 h-12 rounded-2xl transition-all duration-300 ${
+            className={`flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-300 ${
               currentStep >= 1
                 ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 scale-110"
                 : "bg-muted text-muted-foreground"
@@ -188,7 +188,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
           >
             {currentStep > 1 ? <CheckCircle size={22} /> : <User size={22} />}
           </div>
-          <span className={`absolute -bottom-7 text-xs font-semibold whitespace-nowrap transition-colors ${currentStep >= 1 ? "text-primary" : "text-muted-foreground"}`}>
+          <span className={`absolute -bottom-6 text-[11px] font-semibold whitespace-nowrap transition-colors ${currentStep >= 1 ? "text-primary" : "text-muted-foreground"}`}>
             Personal
           </span>
         </div>
@@ -204,7 +204,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
         {/* Step 2 */}
         <div className="flex flex-col items-center relative flex-1">
           <div
-            className={`flex items-center justify-center w-12 h-12 rounded-2xl transition-all duration-300 ${
+            className={`flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-300 ${
               currentStep >= 2
                 ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 scale-110"
                 : "bg-muted text-muted-foreground"
@@ -212,7 +212,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
           >
             <Mail size={22} />
           </div>
-          <span className={`absolute -bottom-7 text-xs font-semibold whitespace-nowrap transition-colors ${currentStep >= 2 ? "text-primary" : "text-muted-foreground"}`}>
+          <span className={`absolute -bottom-6 text-[11px] font-semibold whitespace-nowrap transition-colors ${currentStep >= 2 ? "text-primary" : "text-muted-foreground"}`}>
             Contacto
           </span>
         </div>
@@ -225,8 +225,8 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
       <div className="max-w-2xl mx-auto">
         <div className="bg-background">
           {/* Header */}
-          <div className="px-8 pt-8">
-            <h1 className="text-2xl font-bold text-foreground text-center">
+          <div className="px-5 pt-5 pr-10">
+            <h1 className="text-xl font-bold text-foreground text-center">
               {isEditMode 
                 ? "Editar Usuario" 
                 : currentStep === 1 
@@ -243,12 +243,12 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
           </div>
 
           {/* Step Indicator */}
-          <div className="px-8 pt-8">
+          <div className="px-5 pt-5">
             <StepIndicator />
           </div>
 
           {/* Form */}
-          <div className="px-8 pb-8">
+          <div className="px-5 pb-5">
             <Form {...form}>
               <form
                 onSubmit={form.handleSubmit(onSubmit)}
@@ -257,10 +257,10 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
                     e.preventDefault();
                   }
                 }}
-                className="space-y-6"
+                className="space-y-4"
               >
                 {currentStep === 1 && (
-                  <div className="space-y-6 animate-in slide-in-from-right-5 duration-300">
+                  <div className="space-y-4 animate-in slide-in-from-right-5 duration-300">
                     <FormField
                       control={form.control}
                       name="dni"
@@ -274,7 +274,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
                               cy-data="user-dni"
                               type="text"
                               placeholder="00000000"
-                              className="h-12 rounded-xl border-border bg-background focus:ring-4 focus:ring-primary/10 transition-all"
+                              className="h-10 rounded-xl border-border bg-background focus:ring-4 focus:ring-primary/10 transition-all"
                               {...field}
                             />
                           </FormControl>
@@ -286,7 +286,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
                       )}
                     />
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <FormField
                         control={form.control}
                         name="name"
@@ -300,7 +300,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
                                 type="text"
                                 cy-data="user-name"
                                 placeholder="Nombres"
-                                className="h-12 theme-input"
+                                className="h-10 theme-input"
                                 {...field}
                               />
                             </FormControl>
@@ -322,7 +322,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
                                 type="text"
                                 cy-data="user-lastname"
                                 placeholder="Apellidos"
-                                className="h-12 theme-input"
+                                className="h-10 theme-input"
                                 {...field}
                               />
                             </FormControl>
@@ -335,7 +335,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
                 )}
 
                 {currentStep === 2 && (
-                  <div className="space-y-6 animate-in slide-in-from-left-5 duration-300">
+                  <div className="space-y-4 animate-in slide-in-from-left-5 duration-300">
                     <FormField
                       control={form.control}
                       name="email"
@@ -349,7 +349,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
                               type="email"
                               cy-data="user-email"
                               placeholder="correo@ejemplo.com"
-                              className="h-12 theme-input"
+                              className="h-10 theme-input"
                               {...field}
                             />
                           </FormControl>
@@ -374,7 +374,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
                               type="tel"
                               cy-data="user-phone"
                               placeholder="999 999 999"
-                              className="h-12 theme-input"
+                              className="h-10 theme-input"
                               {...field}
                             />
                           </FormControl>
@@ -396,7 +396,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
                             Fecha de retiro
                           </FormLabel>
                           <FormControl>
-                            <Input type="date" className="h-12 theme-input" {...field} />
+                            <Input type="date" className="h-10 theme-input" {...field} />
                           </FormControl>
                           <FormDescription className="text-xs text-muted-foreground">
                             Si el socio se retiró, no participa en los repartos de utilidades cuyo
@@ -423,7 +423,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
                             }
                           >
                             <FormControl>
-                              <SelectTrigger className="h-12 theme-input">
+                              <SelectTrigger className="h-10 theme-input">
                                 <SelectValue placeholder="Sin cargo" />
                               </SelectTrigger>
                             </FormControl>
@@ -447,7 +447,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
                 )}
 
                 {currentStep === 3 && (
-                  <div className="bg-muted rounded-lg p-4 mt-6">
+                  <div className="bg-muted rounded-lg p-3 mt-4">
                     <h3 className="font-medium text-foreground mb-3">
                       Resumen de Información
                     </h3>
@@ -472,7 +472,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
                   </div>
                 )}
                 {/* Navigation Buttons */}
-                <div className="flex justify-between items-center pt-8 border-t border-border mt-10">
+                <div className="flex justify-between items-center pt-4 border-t border-border mt-6">
                   {currentStep === 1 ? (
                     <div />
                   ) : (
@@ -483,7 +483,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
                         e.preventDefault();
                         prevStep();
                       }}
-                      className="flex items-center space-x-2 px-8 py-6 rounded-xl border-border hover:bg-muted transition-all"
+                      className="flex items-center space-x-2 px-5 h-10 rounded-lg border-border hover:bg-muted transition-all"
                     >
                       <ChevronLeft size={18} />
                       <span>Volver</span>
@@ -498,7 +498,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
                         e.preventDefault();
                         nextStep();
                       }}
-                      className="flex items-center space-x-2 px-10 py-6 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all"
+                      className="flex items-center space-x-2 px-6 h-10 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all"
                     >
                       <span>Siguiente</span>
                       <ChevronRight size={18} />
@@ -508,7 +508,7 @@ export const UserForm = ({ user, onSuccess }: UserFormProps) => {
                       type="submit"
                       cy-data="save-btn"
                       disabled={isSubmitting}
-                      className="flex items-center space-x-2 px-10 py-6 rounded-xl bg-primary text-white hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all"
+                      className="flex items-center space-x-2 px-6 h-10 rounded-lg bg-primary text-white hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all"
                     >
                       {isSubmitting ? (
                         <>
