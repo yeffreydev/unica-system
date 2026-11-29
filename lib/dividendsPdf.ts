@@ -89,7 +89,7 @@ export async function exportDividendsPdf(opts: {
   const logo = await loadImage("/icon-192.png");
   if (logo) {
     doc.setFillColor(...C.white);
-    doc.roundedRect(M, 3, 11, 11, 2, 2, "F");
+    doc.rect(M, 3, 11, 11, "F");
     doc.addImage(logo, "PNG", M + 0.8, 3.8, 9.4, 9.4);
   }
   const tx = logo ? M + 14 : M;
@@ -111,7 +111,7 @@ export async function exportDividendsPdf(opts: {
   let y = 21;
   const stepTag = (n: string, label: string, x: number, yy: number) => {
     doc.setFillColor(...C.brand);
-    doc.roundedRect(x, yy - 3, 13, 4, 1, 1, "F");
+    doc.rect(x, yy - 3, 13, 4, "F");
     doc.setTextColor(...C.white);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(6.2);
@@ -143,12 +143,12 @@ export async function exportDividendsPdf(opts: {
     const bw = (totalW * weights[i]) / wsum;
     if (b.strong) {
       doc.setFillColor(...C.brand);
-      doc.roundedRect(bx, by, bw, bh, 2, 2, "F");
+      doc.rect(bx, by, bw, bh, "F");
     } else {
       doc.setFillColor(...C.brandSoft);
       doc.setDrawColor(...C.brandLine);
       doc.setLineWidth(0.25);
-      doc.roundedRect(bx, by, bw, bh, 2, 2, "FD");
+      doc.rect(bx, by, bw, bh, "FD");
     }
     const fg = b.strong ? C.white : C.ink;
     const sub = b.strong ? C.white : C.muted;
@@ -319,7 +319,7 @@ export async function exportDividendsPdf(opts: {
   doc.setLineWidth(0.3);
   doc.line(M, fy - 3.5, W - M, fy - 3.5);
   doc.setFillColor(...C.brand);
-  doc.roundedRect(M, fy - 2.6, 13, 4, 1, 1, "F");
+  doc.rect(M, fy - 2.6, 13, 4, "F");
   doc.setTextColor(...C.white);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(6.2);
