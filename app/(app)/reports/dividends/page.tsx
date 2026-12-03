@@ -13,7 +13,48 @@ import { exportDividendsPdf } from "@/lib/dividendsPdf";
 import { CalendarRange, FileDown, Loader2 } from "lucide-react";
 import { transformPartnersProfits } from "./utils";
 import { DividendsTable } from "./Table";
-import { IProfitsResponse } from "./types";
+import { IDateAmount, IProfitsResponse } from "./types";
+
+const fmtDate = (d: string) => {
+  const [y, m, day] = d.split('-').map(Number);
+  return new Date(y, m - 1, day).toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' });
+};
+
+/** Tabla del Paso 1: cada fecha (asamblea) con su monto. */
+function DetailByDate({ title, rows, showCount, showDescription }: { title: string; rows: IDateAmount[]; showCount?: boolean; showDescription?: boolean }) {
+  const total = rows.reduce((s, r) => s + r.amount, 0);
+  return (
+    <div className="flex-1 min-w-[260px]">
+      <p className="text-sm font-semibold mb-1">{title}</p>
+      <table className="w-full border-collapse text-sm">
+        <thead>
+          <tr className="bg-muted">
+            <th className="border p-1.5 text-left">Fecha</th>
+            {showDescription && <th className="border p-1.5 text-left">Detalle</th>}
+            {showCount && <th className="border p-1.5 text-right">Pagos</th>}
+            <th className="border p-1.5 text-right">Monto</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 ? (
+            <tr><td colSpan={4} className="border p-1.5 text-center text-muted-foreground">Sin movimientos</td></tr>
+          ) : rows.map((r, i) => (
+            <tr key={`${r.date}-${i}`} className="hover:bg-muted/50">
+              <td className="border p-1.5 whitespace-nowrap">{fmtDate(r.date)}</td>
+              {showDescription && <td className="border p-1.5">{r.description || '—'}</td>}
+              {showCount && <td className="border p-1.5 text-right">{r.count ?? ''}</td>}
+              <td className="border p-1.5 text-right">{money(r.amount)}</td>
+            </tr>
+          ))}
+          <tr className="font-semibold bg-muted">
+            <td className="border p-1.5" colSpan={1 + (showDescription ? 1 : 0) + (showCount ? 1 : 0)}>Total</td>
+            <td className="border p-1.5 text-right">{money(total)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 const months = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -269,6 +310,10 @@ export default function DividendsPage() {
                             </tr>
                         </tbody>
                       </table>
+                      <div className="flex flex-wrap gap-4">
+                        <DetailByDate title="Intereses cobrados por fecha" rows={transformedData.detail.interests} showCount />
+                        <DetailByDate title="Otros ingresos por fecha" rows={transformedData.detail.otherIncomes} showDescription />
+                      </div>
                       <div>
                         <span>Menos</span>
                       </div>
@@ -296,6 +341,12 @@ export default function DividendsPage() {
                             </tr>
                         </tbody>
                       </table>
+                      {(transformedData.detail.payouts.length > 0 || transformedData.detail.otherExpenses.length > 0) && (
+                        <div className="flex flex-wrap gap-4">
+                          <DetailByDate title="Intereses pagados por fecha" rows={transformedData.detail.payouts} showDescription />
+                          <DetailByDate title="Otros egresos por fecha" rows={transformedData.detail.otherExpenses} showDescription />
+                        </div>
+                      )}
 
                        <div>
                         <span>Utilidad Neta.</span>

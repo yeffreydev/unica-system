@@ -324,6 +324,93 @@ export async function exportDividendsPdf(opts: {
   doc.setFontSize(6);
   doc.text("En cada celda: acciones del mes / utilidad (S/).  \"A pagar\" redondeado a 0.10.", W - M, fy + 0.2, { align: "right" });
 
+  /* ---------------- Página 2: detalle del Paso 1 por fecha ---------------- */
+  const det = result.detail;
+  if (det) {
+    doc.addPage("a4", "landscape");
+    doc.setTextColor(...C.ink);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(13);
+    doc.text("Paso 1 · Detalle de ganancias por fecha", M, 7.4);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.2);
+    doc.text(`${bankName}  ·  ${period}`, M, 11.2);
+    if (logo) doc.addImage(logo, "PNG", W - M - lw, 2, lw, lh);
+    doc.setDrawColor(...C.brand);
+    doc.setLineWidth(0.4);
+    doc.line(M, 13, W - M, 13);
+
+    const fd = (s: string) => {
+      const [yy, mm, dd] = s.split("-").map(Number);
+      return `${String(dd).padStart(2, "0")}-${MONTHS[mm - 1]}-${yy}`;
+    };
+    const colW = (inner - 6) / 2;
+    const block = (
+      title: string,
+      rows: { date: string; amount: number; count?: number; description?: string }[],
+      x: number,
+      startY: number,
+      mode: "count" | "desc",
+    ) => {
+      doc.setTextColor(...C.ink);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.text(title, x, startY);
+      const total = rows.reduce((s2, r) => s2 + r.amount, 0);
+      autoTable(doc, {
+        startY: startY + 1.5,
+        margin: { left: x, right: W - x - colW },
+        tableWidth: colW,
+        head: [["Fecha", mode === "count" ? "Pagos" : "Detalle", "Monto"]],
+        body: rows.length
+          ? rows.map((r) => [fd(r.date), mode === "count" ? String(r.count ?? "") : r.description || "—", m(r.amount)])
+          : [["Sin movimientos", "", ""]],
+        foot: [["Total", "", m(total)]],
+        theme: "plain",
+        styles: { font: "helvetica", fontSize: 7, cellPadding: { top: 0.8, bottom: 0.8, left: 1.5, right: 1.5 }, textColor: C.ink, lineColor: C.grid, lineWidth: 0.1 },
+        headStyles: { fillColor: C.head, fontStyle: "bold" },
+        footStyles: { fillColor: C.head, fontStyle: "bold" },
+        columnStyles: { 0: { cellWidth: 26 }, 1: { halign: mode === "count" ? "right" : "left" }, 2: { cellWidth: 30, halign: "right" } },
+        didParseCell: (h) => {
+          if (h.section !== "body" && h.column.index === 2) h.cell.styles.halign = "right";
+          if (h.section === "head" && h.column.index === 1 && mode === "count") h.cell.styles.halign = "right";
+        },
+      });
+      return (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;
+    };
+
+    const top = 19;
+    const leftEnd = block("Intereses cobrados (utilidad bruta)", det.interests, M, top, "count");
+    let rightEnd = block("Otros ingresos", det.otherIncomes, M + colW + 6, top, "desc");
+    if (det.payouts.length) rightEnd = block("Intereses pagados (gastos)", det.payouts, M + colW + 6, rightEnd + 6, "desc");
+    if (det.otherExpenses.length) rightEnd = block("Otros egresos (gastos)", det.otherExpenses, M + colW + 6, rightEnd + 6, "desc");
+
+    let sy2 = Math.max(leftEnd, rightEnd) + 7;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    doc.text("Resumen", M, sy2);
+    autoTable(doc, {
+      startY: sy2 + 1.5,
+      margin: { left: M, right: W - M - colW },
+      tableWidth: colW,
+      body: [
+        ["Intereses cobrados", m(d.interests)],
+        ["+ Otros ingresos", m(d.othersIncomes)],
+        ["= Utilidad bruta", m(d.totalIncomes)],
+        ["- Gastos (int. pagados + otros egresos)", m(d.totalExpenses)],
+        ["= Utilidad neta", m(d.netProfit)],
+        ["- Reservas (10% legal + 10% fondo social)", m(d.legalFunds + d.socialFunds)],
+        ["= Utilidad distribuible", m(d.profits)],
+      ],
+      theme: "plain",
+      styles: { font: "helvetica", fontSize: 7.4, cellPadding: { top: 0.8, bottom: 0.8, left: 1.5, right: 1.5 }, textColor: C.ink, lineColor: C.grid, lineWidth: 0.1 },
+      columnStyles: { 1: { halign: "right", cellWidth: 34 } },
+      didParseCell: (h) => {
+        if (String(h.row.raw && (h.row.raw as string[])[0]).startsWith("=")) h.cell.styles.fontStyle = "bold";
+      },
+    });
+  }
+
   const safe = bankName.replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_|_$/g, "");
   if (opts.download === false) return doc;
   doc.save(`Utilidades_${safe}_${MONTHS[sm]}${sy}-${MONTHS[em]}${ey}.pdf`);

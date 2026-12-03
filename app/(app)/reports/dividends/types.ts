@@ -16,4 +16,15 @@ export interface IProfitsResponse {
       others: Record<string, number>;
     };
     shares: Record<string, Record<string, [number, number]>>;// userId: { "month-year": [qty, value] }
+    /** Desglose del Paso 1 por fecha ("YYYY-MM-DD"). */
+    detail?: IProfitsDetail;
+}
+
+export interface IDateAmount { date: string; amount: number; count?: number; description?: string }
+
+export interface IProfitsDetail {
+    interests: IDateAmount[];
+    otherIncomes: IDateAmount[];
+    payouts: IDateAmount[];
+    otherExpenses: IDateAmount[];
 }

@@ -1,4 +1,4 @@
-import { IProfits, IProfitsResponse } from "./types";
+import { IProfits, IProfitsDetail, IProfitsResponse } from "./types";
 
 export interface DividendsResult {
   interests: number;
@@ -18,12 +18,13 @@ export interface TransformPartnersProfitsResult {
   dividends: DividendsResult;
   shareWorks: Record<string, { works: number; totalShares: number; shareWorks: number }>;
   monthlyProfits: Record<string, { works: number; totalShares: number; shareWorks: number; profit: number }>;
+  detail: IProfitsDetail;
 }
 
 export const transformPartnersProfits=(data: IProfitsResponse,startMonth:string,endMonth: string): TransformPartnersProfitsResult => {
     const monthlyProfits = transformProfitsPerShare(data, startMonth, endMonth);
-    console.log({monthlyProfits});
     return {
+      detail: data.detail ?? { interests: [], otherIncomes: [], payouts: [], otherExpenses: [] },
       shareWorks: transformProfitPerShare(data, startMonth, endMonth),
       
       monthlyProfits,
