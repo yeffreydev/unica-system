@@ -209,13 +209,11 @@ export default function Payments() {
             description: inst.paymentDescription || ''
           };
         } else {
-          // Prefill capital with scheduled installment capital, clamped to balance.
-          const scheduledCapital = Number(inst.payment ?? 0);
-          const maxCapital = inst.loan?.balance ?? scheduledCapital;
-          const defaultCapital = Math.min(scheduledCapital, maxCapital);
+          // Solo el interés viene prellenado (redondeado según la configuración).
+          // El capital queda vacío: la cuota programada se muestra como sugerencia.
           initialAmounts[inst.id] = {
-            capital: defaultCapital > 0 ? defaultCapital.toString() : '0',
-            interest: roundedInterest.toString(),
+            capital: '',
+            interest: roundedInterest.toFixed(config.digits),
             description: ''
           };
         }
@@ -538,6 +536,7 @@ export default function Payments() {
                   const isUnlocked = !!unlockedInterest[installment.id || ''];
                   const edited = editedAmounts[installment.id || ''];
                   const rowTotal = (parseFloat(edited?.capital) || 0) + (parseFloat(edited?.interest) || 0);
+                  const suggestedCapital = Math.min(Number(installment.payment ?? 0), loan?.balance ?? Number(installment.payment ?? 0));
 
                   return (
                     <div key={installment.id || index} className="rounded-lg border p-2.5 space-y-2">
@@ -559,7 +558,7 @@ export default function Payments() {
                         )}
                       </div>
 
-                      <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-end">
+                      <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-start">
                         <div>
                           <Label htmlFor={`capital-${installment.id}`} className="text-[10px] text-muted-foreground">Capital</Label>
                           <Input
@@ -583,6 +582,21 @@ export default function Payments() {
                             placeholder="0.00"
                             className="h-8 text-xs"
                           />
+                          {suggestedCapital > 0 && (
+                            <button
+                              type="button"
+                              className="mt-0.5 text-[10px] text-muted-foreground hover:text-primary hover:underline"
+                              title="Usar el capital de la cuota"
+                              onClick={() =>
+                                setEditedAmounts(prev => ({
+                                  ...prev,
+                                  [installment.id || '']: { ...prev[installment.id || ''], capital: suggestedCapital.toFixed(2) }
+                                }))
+                              }
+                            >
+                              Cuota: {money(suggestedCapital)}
+                            </button>
+                          )}
                         </div>
                         <div>
                           <Label htmlFor={`interest-${installment.id}`} className="text-[10px] text-muted-foreground">Interés</Label>
