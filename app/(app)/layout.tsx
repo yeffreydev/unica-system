@@ -6,6 +6,8 @@ import { User, LogOut, Users, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import SyncButton from "@/components/SyncButton";
+import LiveDock from "@/components/live/LiveDock";
+import { LiveProvider } from "@/context/LiveContext";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -54,6 +56,7 @@ export default function AppLayout({
   }
 
   return (
+    <LiveProvider>
     <div className="flex flex-col w-screen h-screen bg-background overflow-hidden">
       <header className="z-20 w-full bg-[hsl(var(--top-header-background))] text-[hsl(var(--top-header-foreground))] border-b border-border/60">
         <div className="flex w-full items-center justify-between px-3 sm:px-4 lg:px-6 py-2.5 gap-2">
@@ -136,12 +139,15 @@ export default function AppLayout({
           </SheetContent>
         </Sheet>
 
-        <main className="flex-1 overflow-y-auto bg-background">
-          <div className="mx-auto py-4 sm:py-6 lg:py-8 px-3 sm:px-5 lg:px-8 max-w-7xl">
+        <main className="min-w-0 flex-1 overflow-y-auto bg-background">
+          <div className="mx-auto pt-4 sm:pt-6 lg:pt-8 pb-24 px-3 sm:px-5 lg:px-8 max-w-7xl">
             {children}
           </div>
         </main>
+
+        <LiveDock />
       </div>
     </div>
+    </LiveProvider>
   );
 }

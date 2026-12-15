@@ -4,6 +4,7 @@ import { money, moneyCompact } from "@/lib/currency";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import apiClient from "@/config/apiClient";
+import { useLiveUpdate } from "@/context/LiveContext";
 import {
   Card,
   CardContent,
@@ -307,6 +308,7 @@ export default function Dashboard() {
     const id = setInterval(() => fetchData(true), REFRESH_INTERVAL);
     return () => clearInterval(id);
   }, [fetchData]);
+  useLiveUpdate(() => fetchData(true));
 
   if (loading && !data) {
     return <DashboardSkeleton />;

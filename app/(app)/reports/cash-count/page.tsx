@@ -6,13 +6,14 @@ import {
 } from "@/components/ui/select";
 import apiClient from "@/config/apiClient";
 import { ReportEmptyRow, ReportLoadingRows } from "@/components/reports/ReportTableState";
+import { useLiveUpdate } from "@/context/LiveContext";
 import { AppContext } from "@/context/AppContext";
 import { exportToExcel, exportToPDF, ReportColumn } from "@/lib/reportExport";
 import {
   defaultRange, fmtCurrency, generateMonthOptions, monthFull, monthValToISO, rangeLabel,
 } from "@/lib/reportRange";
 import { FileSpreadsheet, FileText } from "lucide-react";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 
 interface IRow {
   month: string;
@@ -51,6 +52,19 @@ export default function CashCountReportPage() {
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [startMonth, endMonth, reload]);
+
+  // En vivo: se refresca sin pasar por el estado de carga.
+  const liveRequest = useRef(0);
+  useEffect(() => {
+    liveRequest.current += 1; // Cambió el rango: descarta refrescos del anterior.
+  }, [startMonth, endMonth]);
+  useLiveUpdate(() => {
+    const current = ++liveRequest.current;
+    apiClient
+      .get(`/reports/cash-count/range?startDate=${monthValToISO(startMonth)}&endDate=${monthValToISO(endMonth, true)}`)
+      .then(r => { if (current === liveRequest.current) { setData(r.data); setFailed(false); } })
+      .catch(() => {});
+  });
 
   const period = rangeLabel(startMonth, endMonth);
   const monthOptions = generateMonthOptions();

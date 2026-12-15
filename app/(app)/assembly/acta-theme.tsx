@@ -161,6 +161,9 @@ export function ActaTable({
 }) {
   if (!rows?.length) return <ActaEmpty text={empty} />;
   const align = (a?: string) => (a === "right" ? "text-right tabular-nums" : "text-left");
+  // Los montos no se parten en dos líneas; los textos alineados a la derecha sí.
+  const nowrap = (c: ActaColumn, value?: React.ReactNode) =>
+    c.align === "right" && c.key !== "estado" && !(typeof value === "string" && value.includes(" / ")) ? "whitespace-nowrap" : "";
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-[12px]">
@@ -180,7 +183,7 @@ export function ActaTable({
           {rows.map((r, i) => (
             <tr key={i} className={`border-b border-foreground/10 ${!totals && i === rows.length - 1 ? "border-b-2 !border-foreground/70" : ""}`}>
               {columns.map((c) => (
-                <td key={c.key} className={`py-1.5 px-2 ${align(c.align)}`}>
+                <td key={c.key} className={`py-1.5 px-2 ${align(c.align)} ${nowrap(c)}`}>
                   {c.render ? c.render(r) : r[c.key]}
                 </td>
               ))}
@@ -191,7 +194,7 @@ export function ActaTable({
           <tfoot>
             <tr className="border-b-2 border-foreground/70 font-semibold">
               {columns.map((c) => (
-                <td key={c.key} className={`py-2 px-2 ${align(c.align)}`}>
+                <td key={c.key} className={`py-2 px-2 ${align(c.align)} ${nowrap(c, totals[c.key])}`}>
                   {totals[c.key] ?? ""}
                 </td>
               ))}

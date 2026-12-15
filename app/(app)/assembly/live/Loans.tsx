@@ -22,6 +22,7 @@ import { ILoan, ILoanType } from "@/types/ILoan";
 import { loanTypesData, LoanTypesEnum } from "@/constants";
 import { IAssemblyScheduleRun, ICreditApplication, ILoanPayment, IUserStock } from "../types";
 import { apiCreateCreditApplication, apiGetAssemblyRun, apiGetCreditApplicationsWithLoans, apiDeleteCreditApplication, apiApproveCreditApplication, apiRejectCreditApplication } from "../api";
+import { useLiveUpdate } from "@/context/LiveContext";
 import { useAssembly } from "../AssemblyContext";
 import { getParticipantUserIds } from "./utils";
 import apiClient from "@/config/apiClient";
@@ -241,6 +242,13 @@ export default function Loans() {
         };
         fetchData();
   }, [assemblyRun])
+
+  // Arqueo y solicitudes al día con lo que registren otras pantallas.
+  useLiveUpdate(() => {
+    if (!assemblyRun) return;
+    fetchLastMonthBalance().catch(() => {});
+    apiGetCreditApplicationsWithLoans(assemblyRun.id).then(setCreditApplications).catch(() => {});
+  });
 
   const getLoanTypeDisplay = (loanType: string | { name?: string } | null | undefined): string => {
     if (!loanType) return '-';
