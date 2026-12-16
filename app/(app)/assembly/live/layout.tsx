@@ -85,8 +85,8 @@ export default function StepLayout({ children }: { children: React.ReactNode }) 
             )}
             <button
               onClick={() => setCurrentStep(step.id)}
-              className={`flex items-center justify-center w-10 h-10 rounded-full border text-sm font-semibold transition-colors cursor-pointer
-                ${isActive ? 'bg-primary text-primary-foreground border-primary ring-2 ring-primary/30' : ''}
+              className={`flex items-center justify-center w-10 h-10 rounded-full border text-sm font-semibold transition-all duration-300 cursor-pointer hover:scale-110 active:scale-95
+                ${isActive ? 'bg-primary text-primary-foreground scale-110 border-primary ring-4 ring-primary/20' : ''}
                 ${isDone ? 'bg-primary/80 text-primary-foreground border-primary/60' : ''}
                 ${!isActive && !isDone ? 'bg-muted text-muted-foreground border-border hover:border-primary/40' : ''}
               `}
@@ -109,7 +109,7 @@ export default function StepLayout({ children }: { children: React.ReactNode }) 
             <div key={step.id} className="flex items-center gap-1">
               <button
                 onClick={() => setCurrentStep(step.id)}
-                className={`flex flex-col items-center justify-center min-w-[64px] h-14 px-2 rounded-lg border text-[10px] font-medium transition-colors
+                className={`flex flex-col items-center justify-center min-w-[64px] h-14 px-2 rounded-xl border text-[11px] font-medium transition-all duration-300 active:scale-95
                   ${isActive ? 'bg-primary text-primary-foreground border-primary' : ''}
                   ${isDone ? 'bg-primary/15 text-primary border-primary/30' : ''}
                   ${!isActive && !isDone ? 'bg-muted/40 text-muted-foreground border-border' : ''}
@@ -159,7 +159,7 @@ export default function StepLayout({ children }: { children: React.ReactNode }) 
               <span>{progress}%</span>
             </div>
             <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-              <div className="h-1.5 bg-primary rounded-full transition-all" style={{ width: `${progress}%` }} />
+              <div className="h-1.5 rounded-full bg-gradient-to-r from-primary to-[#3fd8bf] transition-all duration-700 ease-out" style={{ width: `${progress}%` }} />
             </div>
           </div>
         </CardHeader>
@@ -199,7 +199,7 @@ export default function StepLayout({ children }: { children: React.ReactNode }) 
       </Card>
 
       {/* Additional Tools */}
-      <div>
+      <div className="page-stage">
         {children}
       </div>
 

@@ -220,7 +220,7 @@ function IncomesReportTable({ month }: { month?: string } = {}) {
           <div className="flex justify-between items-center">
             <div>
               <CardTitle>Reporte de Ingresos</CardTitle>
-              {!month && <p className="text-gray-600">Selecciona un mes para ver los ingresos</p>}
+              {!month && <p className="text-muted-foreground">Selecciona un mes para ver los ingresos</p>}
             </div>
             <div className="flex items-center gap-4">
               {!month && (<Select value={selectedMonth} onValueChange={handleMonthChange}>
@@ -241,11 +241,11 @@ function IncomesReportTable({ month }: { month?: string } = {}) {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-[200px]"
               />
-              <Button onClick={handleExportPDF} className="bg-red-500 hover:bg-red-600 text-white">
+              <Button onClick={handleExportPDF} variant="outline" className="[&_svg]:text-rose-600 dark:[&_svg]:text-rose-400">
                 <FileText className="w-4 h-4 mr-2" />
                 PDF
               </Button>
-              <Button onClick={handleExportExcel} className="bg-green-500 hover:bg-green-600 text-white">
+              <Button onClick={handleExportExcel} variant="outline" className="[&_svg]:text-emerald-600 dark:[&_svg]:text-emerald-400">
                 <FileSpreadsheet className="w-4 h-4 mr-2" />
                 Excel
               </Button>
@@ -281,7 +281,7 @@ function IncomesReportTable({ month }: { month?: string } = {}) {
             <TableCell className="min-w-[100px] w-fit whitespace-nowrap">{formatCurrency(bankIncomes.interests)}</TableCell>
             <TableCell className="min-w-[100px] w-fit whitespace-nowrap">
               <div>{bankIncomes.stocks}</div>
-              <div className="text-sm text-gray-500">{formatCurrency(bankIncomes.stocksValue)}</div>
+              <div className="text-sm text-muted-foreground">{formatCurrency(bankIncomes.stocksValue)}</div>
             </TableCell>
             <TableCell className="min-w-[100px] w-fit whitespace-nowrap">{formatCurrency(bankIncomes.socialFundsLegal)}</TableCell>
             <TableCell className="min-w-[100px] w-fit whitespace-nowrap">{formatCurrency(bankIncomes.socialFundsSocial)}</TableCell>
@@ -321,7 +321,7 @@ function IncomesReportTable({ month }: { month?: string } = {}) {
             <TableCell className="min-w-[100px] w-fit whitespace-nowrap">{formatCurrency(interestReceived)}</TableCell>
             <TableCell className="min-w-[100px] w-fit whitespace-nowrap">
               <div>{acciones}</div>
-              <div className="text-sm text-gray-500">{formatCurrency(accionesValue)}</div>
+              <div className="text-sm text-muted-foreground">{formatCurrency(accionesValue)}</div>
             </TableCell>
             <TableCell className="min-w-[100px] w-fit whitespace-nowrap">{formatCurrency(legalAmount)}</TableCell>
             <TableCell className="min-w-[100px] w-fit whitespace-nowrap">{formatCurrency(socialAmount)}</TableCell>
@@ -387,7 +387,7 @@ function IncomesReportTable({ month }: { month?: string } = {}) {
         </TableRow>
          <TableRow className="border-t border-gray-200 dark:border-gray-700">
           <TableCell colSpan={11} className="py-2">
-            <div className="text-center text-sm text-gray-500">
+            <div className="text-center text-sm text-muted-foreground">
               ******************** Fin del Reporte de Ingresos ********************
             </div>
           </TableCell>

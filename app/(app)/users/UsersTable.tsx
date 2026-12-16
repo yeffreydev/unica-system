@@ -238,14 +238,14 @@ export function UsersTable() {
 
   return (
     <div className="w-full">
-      <div className="flex gap-5 items-center justify-start py-4">
+      <div className="flex flex-wrap items-center justify-start gap-2 pb-4 sm:gap-3">
         <Input
-          placeholder="Filtrar nombres..."
+          placeholder="Buscar por nombre..."
           value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
           onChange={(event) =>
             table.getColumn("name")?.setFilterValue(event.target.value)
           }
-          className="max-w-sm bg-background"
+          className="w-full sm:w-72"
         />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -301,8 +301,8 @@ export function UsersTable() {
         )}
       </UserDialog>
 
-      <div className="rounded-md border">
-        <Table className="bg-background">
+      <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-soft">
+        <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
@@ -342,9 +342,9 @@ export function UsersTable() {
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className="h-24 text-center"
+                  className="h-32 text-center text-muted-foreground"
                 >
-                  No results.
+                  Ningún socio coincide con la búsqueda.
                 </TableCell>
               </TableRow>
             )}
@@ -353,7 +353,7 @@ export function UsersTable() {
       </div>
       <div className="flex items-center justify-end space-x-2 py-4">
         <div className="flex-1 text-sm text-muted-foreground">
-          Pagina Actual : {table.getState().pagination.pageIndex + 1} de{" "}
+          Página {table.getState().pagination.pageIndex + 1} de{" "}
           {table.getPageCount()}
           <br />
           {/* Mostrando data desde {table.getState().pagination.pageIndex * 10 +

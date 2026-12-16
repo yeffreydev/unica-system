@@ -28,7 +28,7 @@ export function AssemblyProgressBanner({
 
   return (
     <div className="w-full">
-      <div className="relative overflow-hidden rounded-lg border bg-gradient-to-br from-primary/10 via-primary/5 to-transparent border-primary/20">
+      <div className="relative overflow-hidden rounded-3xl border bg-gradient-to-br from-primary/10 via-primary/5 to-transparent border-primary/20">
         <div className="p-5 md:p-6 flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -46,8 +46,8 @@ export function AssemblyProgressBanner({
             </div>
             <div className="flex items-center gap-6">
               <div className="text-right">
-                <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Tiempo transcurrido</div>
-                <div className="text-xl font-bold text-foreground tabular-nums">{elapsed}</div>
+                <div className="text-xs text-muted-foreground">Tiempo transcurrido</div>
+                <div className="text-2xl font-semibold text-foreground tabular-nums">{elapsed}</div>
               </div>
             </div>
           </div>

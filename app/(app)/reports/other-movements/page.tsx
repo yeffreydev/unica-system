@@ -125,12 +125,12 @@ export default function OtherMovementsReportPage() {
   };
 
   return (
-    <div className="space-y-4 p-3 md:p-5">
+    <div className="space-y-5">
       <Card>
         <CardHeader className="pb-3">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div>
-              <CardTitle className="text-xl">Reporte de Otros Movimientos</CardTitle>
+              <CardTitle className="text-2xl">Reporte de Otros Movimientos</CardTitle>
               <p className="text-xs md:text-sm text-muted-foreground">Fondo Social, Reserva Legal y otros tipos. Pivote por tipo y mes.</p>
             </div>
             <div className="grid grid-cols-2 md:flex md:flex-wrap items-center gap-2">
@@ -143,10 +143,10 @@ export default function OtherMovementsReportPage() {
                 <SelectContent>{monthOptions.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
               </Select>
               <Input placeholder="Buscar..." value={search} onChange={e => setSearch(e.target.value)} className="col-span-2 md:w-[180px]" />
-              <Button onClick={() => exportToPDF(meta, columns, exportRows, totalsRow)} className="bg-red-600 hover:bg-red-700 text-white">
+              <Button onClick={() => exportToPDF(meta, columns, exportRows, totalsRow)} variant="outline" className="[&_svg]:text-rose-600 dark:[&_svg]:text-rose-400">
                 <FileText className="w-4 h-4 mr-1" />PDF
               </Button>
-              <Button onClick={() => exportToExcel(meta, columns, exportRows, totalsRow)} className="bg-green-600 hover:bg-green-700 text-white">
+              <Button onClick={() => exportToExcel(meta, columns, exportRows, totalsRow)} variant="outline" className="[&_svg]:text-emerald-600 dark:[&_svg]:text-emerald-400">
                 <FileSpreadsheet className="w-4 h-4 mr-1" />Excel
               </Button>
             </div>
@@ -154,8 +154,8 @@ export default function OtherMovementsReportPage() {
         </CardHeader>
       </Card>
 
-      <Card>
-        <CardContent className="p-0 md:p-2">
+      <Card className="overflow-hidden">
+        <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-xs md:text-sm border-collapse">
               <thead className="bg-muted">
@@ -176,17 +176,17 @@ export default function OtherMovementsReportPage() {
                   <ReportEmptyRow cols={4 + data.months.length} error={failed} onRetry={() => setReload(n => n + 1)} />
                 ) : summary.map(r => (
                   <tr key={`${r.category}-${r.type}-${r.flow}`} className="hover:bg-muted/40">
-                    <td className="sticky left-0 bg-background z-10 px-3 py-2 border-b font-medium">{r.category}</td>
+                    <td className="sticky left-0 z-10 bg-card transition-colors group-hover/row:bg-accent px-3 py-2 border-b font-medium">{r.category}</td>
                     <td className="px-3 py-2 border-b">{typeLabel(r.type)}</td>
                     <td className="px-3 py-2 border-b">
-                      <span className={r.flow === "INGRESO" ? "text-green-700" : "text-red-700"}>{r.flow}</span>
+                      <span className={r.flow === "INGRESO" ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"}>{r.flow}</span>
                     </td>
                     {data.months.map(m => {
                       const c = r.byMonth[m];
                       if (!c || c.amount === 0) return <td key={m} className="text-right px-2 py-2 border-b text-muted-foreground">—</td>;
                       return (
                         <td key={m} className="text-right px-2 py-2 border-b text-[11px]" title={c.descriptions.slice(0, 5).join(" | ")}>
-                          <div className={r.flow === "INGRESO" ? "text-green-700" : "text-red-700"}>{fmtCurrency(c.amount)}</div>
+                          <div className={r.flow === "INGRESO" ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"}>{fmtCurrency(c.amount)}</div>
                           {c.descriptions.length > 0 && (
                             <div className="text-[10px] text-muted-foreground truncate max-w-[120px]">
                               {c.descriptions[0]}{c.descriptions.length > 1 ? ` (+${c.descriptions.length - 1})` : ""}
@@ -207,7 +207,7 @@ export default function OtherMovementsReportPage() {
                   {data.months.map(m => {
                     const v = summary.reduce((a, r) => a + (r.byMonth[m]?.amount ?? 0) * (r.flow === "INGRESO" ? 1 : -1), 0);
                     return (
-                      <td key={m} className={`text-right px-2 py-2 border-t font-medium ${v >= 0 ? "text-green-700" : "text-red-700"}`}>
+                      <td key={m} className={`text-right px-2 py-2 border-t font-medium ${v >= 0 ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"}`}>
                         {fmtCurrency(v)}
                       </td>
                     );
@@ -220,11 +220,11 @@ export default function OtherMovementsReportPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3">
             <Card><CardContent className="pt-4">
               <p className="text-xs text-muted-foreground">Total Ingresos</p>
-              <p className="text-lg font-semibold text-green-700">{fmtCurrency(grandIngresos)}</p>
+              <p className="text-lg font-semibold text-emerald-700 dark:text-emerald-400">{fmtCurrency(grandIngresos)}</p>
             </CardContent></Card>
             <Card><CardContent className="pt-4">
               <p className="text-xs text-muted-foreground">Total Egresos</p>
-              <p className="text-lg font-semibold text-red-700">{fmtCurrency(grandEgresos)}</p>
+              <p className="text-lg font-semibold text-rose-700 dark:text-rose-400">{fmtCurrency(grandEgresos)}</p>
             </CardContent></Card>
           </div>
         </CardContent>

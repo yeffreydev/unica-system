@@ -145,12 +145,12 @@ export default function LoansReportPage() {
   };
 
   return (
-    <div className="space-y-4 p-3 md:p-5">
+    <div className="space-y-5">
       <Card>
         <CardHeader className="pb-3">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div>
-              <CardTitle className="text-xl">Reporte de Prestamos</CardTitle>
+              <CardTitle className="text-2xl">Reporte de Prestamos</CardTitle>
               <p className="text-xs md:text-sm text-muted-foreground">Por socio. Cada mes: monto sacado, interes pagado y capital pagado (primordial). Saldo restante de todos sus prestamos al final.</p>
             </div>
             <div className="grid grid-cols-2 md:flex md:flex-wrap items-center gap-2">
@@ -163,10 +163,10 @@ export default function LoansReportPage() {
                 <SelectContent>{monthOptions.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
               </Select>
               <Input placeholder="Buscar..." value={search} onChange={e => setSearch(e.target.value)} className="col-span-2 md:w-[180px]" />
-              <Button onClick={() => exportToPDF(meta, columns, exportRows, totalsRow)} className="bg-red-600 hover:bg-red-700 text-white">
+              <Button onClick={() => exportToPDF(meta, columns, exportRows, totalsRow)} variant="outline" className="[&_svg]:text-rose-600 dark:[&_svg]:text-rose-400">
                 <FileText className="w-4 h-4 mr-1" />PDF
               </Button>
-              <Button onClick={() => exportToExcel(meta, columns, exportRows, totalsRow)} className="bg-green-600 hover:bg-green-700 text-white">
+              <Button onClick={() => exportToExcel(meta, columns, exportRows, totalsRow)} variant="outline" className="[&_svg]:text-emerald-600 dark:[&_svg]:text-emerald-400">
                 <FileSpreadsheet className="w-4 h-4 mr-1" />Excel
               </Button>
             </div>
@@ -174,8 +174,8 @@ export default function LoansReportPage() {
         </CardHeader>
       </Card>
 
-      <Card>
-        <CardContent className="p-0 md:p-2">
+      <Card className="overflow-hidden">
+        <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-xs md:text-sm border-collapse">
               <thead className="bg-muted">
@@ -199,8 +199,8 @@ export default function LoansReportPage() {
                 ) : summary.length === 0 ? (
                   <ReportEmptyRow cols={5 + data.months.length + 4} error={failed} onRetry={() => setReload(n => n + 1)} />
                 ) : summary.map(r => (
-                  <tr key={r.userId} className="hover:bg-muted/40">
-                    <td className="sticky left-0 bg-background z-10 px-3 py-2 border-b font-medium">{r.name}</td>
+                  <tr key={r.userId} className="group/row transition-colors hover:bg-accent/60">
+                    <td className="sticky left-0 z-10 bg-card transition-colors group-hover/row:bg-accent px-3 py-2 border-b font-medium">{r.name}</td>
                     <td className="px-3 py-2 border-b">{r.lastname}</td>
                     <td className="px-3 py-2 border-b hidden md:table-cell">{r.dni}</td>
                     <td className="px-3 py-2 border-b hidden md:table-cell text-[11px] text-muted-foreground">{r.loanTypes.join(", ")}</td>
@@ -209,15 +209,15 @@ export default function LoansReportPage() {
                       return (
                         <td key={m} className="text-right px-2 py-2 border-b text-[11px] leading-tight">
                           {c?.newLoans ? <div className="text-amber-700">Saco {fmtCurrency(c.newLoans)}</div> : null}
-                          {c?.interest ? <div className="text-blue-700">Int {fmtCurrency(c.interest)}</div> : null}
-                          <div className="text-green-700 font-semibold">Cap {fmtCurrency(c?.capital ?? 0)}</div>
+                          {c?.interest ? <div className="text-sky-700 dark:text-sky-400">Int {fmtCurrency(c.interest)}</div> : null}
+                          <div className="text-emerald-700 dark:text-emerald-400 font-semibold">Cap {fmtCurrency(c?.capital ?? 0)}</div>
                           <div className="text-muted-foreground">Saldo {fmtCurrency(c?.balanceEnd ?? 0)}</div>
                         </td>
                       );
                     })}
                     <td className="text-right px-2 py-2 border-b text-amber-700">{fmtCurrency(r.newLoans)}</td>
-                    <td className="text-right px-2 py-2 border-b text-blue-700">{fmtCurrency(r.interest)}</td>
-                    <td className="text-right px-2 py-2 border-b text-green-700 font-semibold">{fmtCurrency(r.capital)}</td>
+                    <td className="text-right px-2 py-2 border-b text-sky-700 dark:text-sky-400">{fmtCurrency(r.interest)}</td>
+                    <td className="text-right px-2 py-2 border-b text-emerald-700 dark:text-emerald-400 font-semibold">{fmtCurrency(r.capital)}</td>
                     <td className="text-right px-2 py-2 border-b font-bold">{fmtCurrency(r.finalBalance)}</td>
                   </tr>
                 ))}
@@ -234,8 +234,8 @@ export default function LoansReportPage() {
                     return (
                       <td key={m} className="text-right px-2 py-2 border-t text-[11px]">
                         <div className="text-amber-700">{fmtCurrency(t.nl)}</div>
-                        <div className="text-blue-700">{fmtCurrency(t.int)}</div>
-                        <div className="text-green-700 font-semibold">{fmtCurrency(t.cap)}</div>
+                        <div className="text-sky-700 dark:text-sky-400">{fmtCurrency(t.int)}</div>
+                        <div className="text-emerald-700 dark:text-emerald-400 font-semibold">{fmtCurrency(t.cap)}</div>
                       </td>
                     );
                   })}

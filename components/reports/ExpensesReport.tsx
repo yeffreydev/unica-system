@@ -185,7 +185,7 @@ function ExpensesReportTable({ month }: { month?: string } = {}) {
           <div className="flex justify-between items-center">
             <div>
               <CardTitle>Reporte de Egresos</CardTitle>
-              {!month && <p className="text-gray-600">Selecciona un mes para ver los egresos</p>}
+              {!month && <p className="text-muted-foreground">Selecciona un mes para ver los egresos</p>}
             </div>
             <div className="flex items-center gap-4">
               {!month && (<Select value={selectedMonth} onValueChange={handleMonthChange}>
@@ -206,11 +206,11 @@ function ExpensesReportTable({ month }: { month?: string } = {}) {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-[200px]"
               />
-              <Button onClick={handleExportPDF} className="bg-red-500 hover:bg-red-600 text-white">
+              <Button onClick={handleExportPDF} variant="outline" className="[&_svg]:text-rose-600 dark:[&_svg]:text-rose-400">
                 <FileText className="w-4 h-4 mr-2" />
                 PDF
               </Button>
-              <Button onClick={handleExportExcel} className="bg-green-500 hover:bg-green-600 text-white">
+              <Button onClick={handleExportExcel} variant="outline" className="[&_svg]:text-emerald-600 dark:[&_svg]:text-emerald-400">
                 <FileSpreadsheet className="w-4 h-4 mr-2" />
                 Excel
               </Button>
@@ -348,7 +348,7 @@ function ExpensesReportTable({ month }: { month?: string } = {}) {
         </TableRow>
         <TableRow className="border-t border-gray-200 dark:border-gray-700">
           <TableCell colSpan={11} className="py-2">
-            <div className="text-center text-sm text-gray-500">
+            <div className="text-center text-sm text-muted-foreground">
               ******************** Fin del Reporte de Egresos ********************
             </div>
           </TableCell>

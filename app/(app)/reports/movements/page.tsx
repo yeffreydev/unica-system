@@ -84,7 +84,7 @@ export default function MovementsReportPage() {
   ];
 
   return (
-    <div className="space-y-4 py-5">
+    <div className="space-y-5">
       <Card>
         <CardHeader className="gap-4">
           <div className="flex flex-wrap items-center justify-between gap-4">

@@ -8,18 +8,12 @@ function Resolving() {
   return (
     <div className="min-h-screen w-full flex flex-col items-center justify-center gap-4 bg-background">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/aquinace.svg" alt="Aquí Nace" className="h-9 w-auto dark:hidden animate-pulse" />
+      <img src="/aquinace.svg" alt="Aquí Nace" className="an-pop h-10 w-auto dark:hidden" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/aquinace-light.svg" alt="Aquí Nace" className="h-9 w-auto hidden dark:block animate-pulse" />
+      <img src="/aquinace-light.svg" alt="Aquí Nace" className="an-pop hidden h-10 w-auto dark:block" />
       <div className="h-1 w-24 overflow-hidden rounded-full bg-secondary">
-        <div className="h-full w-1/2 rounded-full bg-primary animate-[slide_1.1s_ease-in-out_infinite]" />
+        <div className="h-full w-1/2 rounded-full bg-primary an-load" />
       </div>
-      <style jsx>{`
-        @keyframes slide {
-          0% { transform: translateX(-100%); }
-          100% { transform: translateX(200%); }
-        }
-      `}</style>
     </div>
   );
 }

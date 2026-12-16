@@ -51,7 +51,11 @@ const STEP_COMPONENTS: Record<StepId, React.ComponentType> = {
 function CurrentStep() {
   const { currentStep } = useOnboarding();
   const Comp = STEP_COMPONENTS[currentStep];
-  return <Comp />;
+  return (
+    <div key={currentStep} className="an-step h-full">
+      <Comp />
+    </div>
+  );
 }
 
 function Progress() {
@@ -67,9 +71,9 @@ function Progress() {
           {done}/{steps.length}
         </span>
       </div>
-      <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
+      <div className="h-2 w-full rounded-full bg-secondary overflow-hidden">
         <div
-          className="h-full rounded-full bg-primary transition-all duration-300"
+          className="h-full rounded-full bg-gradient-to-r from-primary to-[#3fd8bf] transition-all duration-700 ease-out"
           style={{ width: `${pct}%` }}
         />
       </div>

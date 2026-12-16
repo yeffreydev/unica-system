@@ -3,13 +3,13 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle2, PartyPopper, Sparkles } from "lucide-react";
 
-// Aqui Nace brand palette (purple + sky + silver) for pop
+// Aqui Nace brand palette (verdes del logo + menta) para el confeti
 const CONFETTI_COLORS = [
-  "hsl(262 83% 58%)", // purple primary
-  "hsl(255 92% 76%)", // purple light
-  "hsl(199 89% 48%)", // sky
-  "hsl(199 92% 60%)", // sky bright
-  "hsl(213 27% 84%)", // silver
+  "#0a8f80", // verde "nace"
+  "#06655a", // verde "aquí"
+  "#3fd8bf", // menta
+  "#9ff3e2", // menta clara
+  "#f59e0b", // ámbar
   "hsl(0 0% 100%)", // white
 ];
 

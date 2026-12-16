@@ -1,5 +1,5 @@
 import { CalendarDays, MapPin, CalendarClock, Loader2, ArrowRight, ArrowLeft, Info } from "lucide-react";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Card, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -76,45 +76,43 @@ export function NextAssemblyCard({
   };
   return (
     <div className="w-full">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl font-bold text-foreground flex items-center gap-2">
-            <CalendarDays className="w-6 h-6 text-primary" />
-            Próxima Asamblea
-          </CardTitle>
-          <CardDescription>
-            Mantente al tanto de la próxima reunión y prepárate con la agenda preliminar.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="rounded-md border bg-card p-4">
-              <div className="text-xs text-muted-foreground">Fecha</div>
-              <div className="mt-1 text-lg font-semibold text-foreground">{upcomingDateLabel}</div>
-              <div className="text-sm text-muted-foreground">{upcomingTimeLabel}</div>
+      <Card className="overflow-hidden">
+        <div className="brand-panel relative isolate overflow-hidden p-6 sm:p-8">
+          <div className="an-aurora pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-[#3fd8bf]/30 blur-[80px]" aria-hidden />
+          <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div className="min-w-0">
+              <p className="flex items-center gap-2 text-sm font-medium text-[#9ff3e2]">
+                <CalendarDays className="h-4 w-4" />
+                Próxima asamblea
+              </p>
+              <CardTitle className="mt-2 text-3xl font-semibold leading-tight first-letter:uppercase sm:text-4xl">{upcomingDateLabel}</CardTitle>
+              <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/80">
+                <span>{upcomingTimeLabel}</span>
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <MapPin className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{place?.trim() || "Lugar por definir, configúralo en ajustes"}</span>
+                </span>
+              </p>
             </div>
-            <div className="rounded-md border bg-card p-4">
-              <div className="text-xs text-muted-foreground">Cuenta regresiva</div>
-              <div className="mt-1 text-lg font-semibold text-foreground">Faltan {daysUntil} días</div>
-              <div className="text-sm text-muted-foreground">y {hoursUntil} horas</div>
-            </div>
-            <div className="rounded-md border bg-card p-4">
-              <div className="text-xs text-muted-foreground">Lugar</div>
-              <div className="mt-1 text-lg font-semibold text-foreground flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-primary shrink-0" />
-                <span className="truncate">{place?.trim() || "Por definir"}</span>
-              </div>
-              <div className="text-sm text-muted-foreground">
-                {place?.trim() ? "Lugar configurado" : "Configúralo en ajustes"}
-              </div>
+            <div className="flex shrink-0 gap-2" aria-label={`Faltan ${daysUntil} días y ${hoursUntil} horas`}>
+              {[
+                { v: daysUntil, l: daysUntil === 1 ? "día" : "días" },
+                { v: hoursUntil, l: hoursUntil === 1 ? "hora" : "horas" },
+              ].map((x, i) => (
+                <div key={i} className="glass an-pop min-w-[84px] rounded-2xl px-4 py-3 text-center" style={{ ["--i" as string]: i + 3 }}>
+                  <div className="text-3xl font-semibold tabular-nums">{x.v}</div>
+                  <div className="text-xs text-white/80">{x.l}</div>
+                </div>
+              ))}
             </div>
           </div>
-
+        </div>
+        <CardContent className="space-y-6 pt-6">
           <div>
             <h4 className="font-semibold text-foreground mb-3">Agenda preliminar</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {assemblySteps.slice(0, 4).map((step) => (
-                <div key={step.id} className="flex items-center gap-3 rounded-md border bg-muted/40 p-3">
+                <div key={step.id} className="flex items-center gap-3 rounded-xl border border-border/70 p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-soft">
                   <div className="p-2 rounded-full bg-primary/10 text-primary">
                     {step.icon && <step.icon className="w-5 h-5" />}
                   </div>
@@ -127,12 +125,9 @@ export function NextAssemblyCard({
             <Button variant="outline" size="sm" className="gap-2" onClick={() => setOpen(true)}>
               <CalendarClock className="w-4 h-4" /> Reprogramar
             </Button>
-            <button
-              onClick={handleStartAssembly}
-              className="text-xs text-muted-foreground hover:text-primary underline"
-            >
+            <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={handleStartAssembly}>
               Iniciar ahora
-            </button>
+            </Button>
           </div>
         </CardContent>
       </Card>
@@ -158,9 +153,9 @@ export function NextAssemblyCard({
               className={
                 "flex items-start gap-2 rounded-md border p-3 text-sm " +
                 (shiftInfo.direction === "forward"
-                  ? "bg-amber-50 border-amber-200 text-amber-800"
+                  ? "bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300"
                   : shiftInfo.direction === "backward"
-                  ? "bg-sky-50 border-sky-200 text-sky-800"
+                  ? "bg-sky-500/10 border-sky-500/30 text-sky-800 dark:text-sky-300"
                   : "bg-muted/40 border-muted text-muted-foreground")
               }
             >

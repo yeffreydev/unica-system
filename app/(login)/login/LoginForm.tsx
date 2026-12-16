@@ -4,6 +4,7 @@ import apiClient from "@/config/apiClient";
 import { useRouter } from "next/navigation";
 import {
   ChangeEvent,
+  CSSProperties,
   FormEvent,
   KeyboardEvent,
   useContext,
@@ -12,13 +13,14 @@ import {
   useState,
 } from "react";
 import { isDesktop } from "@/config/runtime";
-import { AlertCircle, Eye, EyeOff, Globe, Loader2, Lock, UserRound } from "lucide-react";
+import { AlertCircle, ArrowRight, Eye, EyeOff, Globe, Loader2, Lock, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { authButton, authIcon, authInput, ButtonSheen } from "@/components/auth/AuthShell";
 
 const REMEMBER_KEY = "aquinace.login.username";
 
-const inputBase =
-  "peer w-full rounded-xl border border-input bg-card pl-11 pr-4 py-3.5 text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none transition-all hover:border-primary/40 focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:opacity-60";
+/** Posición del bloque en la cascada de entrada. */
+const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
 export const LoginForm = () => {
   const { loginUser } = useContext(AuthContext);
@@ -154,48 +156,39 @@ export const LoginForm = () => {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className={cn("w-full flex flex-col gap-7", shake && "animate-[shake_0.4s_ease-in-out]")}
+      className={cn("flex w-full flex-col gap-6", shake && "an-shake")}
     >
-      <style jsx global>{`
-        @keyframes shake {
-          10%, 90% { transform: translateX(-1px); }
-          20%, 80% { transform: translateX(2px); }
-          30%, 50%, 70% { transform: translateX(-4px); }
-          40%, 60% { transform: translateX(4px); }
-        }
-      `}</style>
-
-      <div className="flex flex-col gap-2">
-        <h2 className="text-3xl font-bold tracking-tight text-foreground">Iniciar sesión</h2>
-        <p className="text-muted-foreground leading-relaxed">
+      <div className="an-rise flex flex-col gap-1.5" style={order(1)}>
+        <h2 className="text-3xl font-semibold tracking-tight text-foreground">Iniciar sesión</h2>
+        <p className="leading-relaxed text-muted-foreground">
           {desktop && needsLink
             ? "Esta computadora todavía no tiene los datos de tu asociación. Conéctala una vez y después funciona sin internet."
-            : "Ingresa con tu usuario de socio para continuar."}
+            : "Ingresa con tu usuario de socio."}
         </p>
       </div>
 
       <div className="flex flex-col gap-4">
         {desktop && needsLink && (
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-foreground/80 ml-1">Dominio de la asociación</span>
+          <label className="an-rise flex flex-col gap-1.5">
+            <span className="ml-1 text-sm font-medium text-foreground/80">Dominio de la asociación</span>
             <span className="relative block">
-              <Globe className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground peer-focus:text-primary" />
               <input
                 name="tenantCode"
                 value={tenantCode}
                 onChange={(e) => setTenantCode(e.target.value)}
                 placeholder="miasociacion.aquinace.com"
-                className={inputBase}
+                className={authInput}
                 type="text"
                 autoComplete="off"
                 disabled={busy}
               />
+              <Globe className={authIcon} />
             </span>
           </label>
         )}
 
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-foreground/80 ml-1">Usuario</span>
+        <label className="an-rise flex flex-col gap-1.5" style={order(2)}>
+          <span className="ml-1 text-sm font-medium text-foreground/80">Usuario</span>
           <span className="relative block">
             <input
               ref={userRef}
@@ -204,19 +197,19 @@ export const LoginForm = () => {
               value={form.username}
               onChange={handleChange}
               placeholder="Tu DNI o usuario"
-              className={inputBase}
+              className={authInput}
               type="text"
               autoComplete="username"
               autoCapitalize="none"
               spellCheck={false}
               disabled={busy}
             />
-            <UserRound className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground transition-colors peer-focus:text-primary" />
+            <UserRound className={authIcon} />
           </span>
         </label>
 
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-foreground/80 ml-1">Contraseña</span>
+        <label className="an-rise flex flex-col gap-1.5" style={order(3)}>
+          <span className="ml-1 text-sm font-medium text-foreground/80">Contraseña</span>
           <span className="relative block">
             <input
               name="password"
@@ -225,36 +218,39 @@ export const LoginForm = () => {
               onChange={handleChange}
               onKeyUp={onPasswordKey}
               onKeyDown={onPasswordKey}
-              placeholder="••••••••"
-              className={cn(inputBase, "pr-12")}
+              placeholder="Tu contraseña"
+              className={cn(authInput, "pr-14")}
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               disabled={busy}
             />
-            <Lock className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground transition-colors peer-focus:text-primary" />
+            <Lock className={authIcon} />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              tabIndex={-1}
               aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+              aria-pressed={showPassword}
+              className="absolute right-2 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
-              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              {showPassword ? <EyeOff key="off" className="an-pop h-[18px] w-[18px]" /> : <Eye key="on" className="an-pop h-[18px] w-[18px]" />}
             </button>
           </span>
           {capsLock && (
-            <span className="ml-1 text-xs text-amber-600 dark:text-amber-400">
+            <span className="an-rise ml-1 text-xs text-amber-700 dark:text-amber-400">
               Tienes las mayúsculas activadas.
             </span>
           )}
         </label>
 
-        <label className="flex items-center gap-2.5 ml-1 cursor-pointer select-none text-sm text-muted-foreground">
+        <label
+          className="an-rise ml-1 flex cursor-pointer select-none items-center gap-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          style={order(4)}
+        >
           <input
             type="checkbox"
             checked={remember}
             onChange={(e) => setRemember(e.target.checked)}
-            className="h-4 w-4 rounded border-input text-primary accent-[hsl(var(--primary))] focus:ring-primary/30"
+            className="h-4 w-4 rounded border-input accent-[hsl(var(--primary))]"
           />
           Recordar mi usuario en este equipo
         </label>
@@ -263,36 +259,36 @@ export const LoginForm = () => {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-destructive/20 bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
+          className="an-pop flex items-start gap-2.5 rounded-2xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span className="leading-snug">{error}</span>
         </div>
       )}
 
-      <button
-        className="group relative w-full overflow-hidden rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:bg-primary/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-        type="submit"
-        disabled={busy || (desktop && needsLink && !tenantCode.trim())}
-      >
-        <span className="relative z-10 flex items-center justify-center gap-2">
+      <div className="an-rise" style={order(5)}>
+        <button
+          className={authButton}
+          type="submit"
+          disabled={busy || (desktop && needsLink && !tenantCode.trim())}
+        >
           {busy ? (
             <>
               <Loader2 className="h-5 w-5 animate-spin" />
               {linking ? "Bajando los datos..." : "Entrando..."}
             </>
-          ) : desktop && needsLink ? (
-            "Conectar y entrar"
           ) : (
-            "Entrar"
+            <>
+              {desktop && needsLink ? "Conectar y entrar" : "Entrar"}
+              <ArrowRight className="h-[18px] w-[18px] transition-transform duration-200 group-hover:translate-x-1" />
+            </>
           )}
-        </span>
-        <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-      </button>
-
-      <p className="text-center text-xs text-muted-foreground -mt-2">
-        ¿Olvidaste tu clave? Pídele al administrador de tu asociación que la restablezca.
-      </p>
+          <ButtonSheen />
+        </button>
+        <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
+          ¿Olvidaste tu clave? Pídele al administrador de tu asociación que la restablezca.
+        </p>
+      </div>
     </form>
   );
 };

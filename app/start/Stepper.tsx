@@ -16,7 +16,7 @@ export function Stepper() {
         const stepsInPhase = steps.filter((s) => s.phase === phase);
         return (
           <div key={phase}>
-            <p className="px-3 mb-1.5 text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider">
+            <p className="px-3 mb-1.5 text-xs font-medium text-muted-foreground">
               {PHASE_LABELS[phase]}
             </p>
             <div className="relative space-y-0.5">
@@ -31,7 +31,7 @@ export function Stepper() {
                     key={step.id}
                     onClick={() => setCurrentStep(step.id)}
                     className={cn(
-                      "relative w-full flex items-center gap-2.5 px-3 py-2 text-left text-[13px] rounded-lg transition-colors",
+                      "relative w-full flex items-center gap-2.5 px-3 py-2 text-left text-[13px] rounded-xl transition-all duration-200 active:scale-[0.98]",
                       isActive
                         ? "bg-primary/10 text-foreground font-semibold"
                         : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
@@ -41,13 +41,13 @@ export function Stepper() {
                       className={cn(
                         "relative z-10 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border text-[9px] font-bold tabular-nums transition-colors",
                         isDone
-                          ? "border-emerald-500 bg-emerald-500 text-white"
+                          ? "border-primary bg-primary text-primary-foreground"
                           : isActive
                             ? "border-primary bg-primary text-primary-foreground"
                             : "border-border bg-background text-muted-foreground/70"
                       )}
                     >
-                      {isDone ? <Check className="h-3 w-3" strokeWidth={3} /> : number}
+                      {isDone ? <Check className="an-pop h-3 w-3" strokeWidth={3} /> : number}
                     </span>
                     <span className="truncate">{step.shortTitle}</span>
                     {isActive && (

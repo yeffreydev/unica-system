@@ -442,7 +442,7 @@ export default function LoanInstallmentsPage() {
   };
 
   return (
-    <div className="space-y-4 p-3 md:p-5">
+    <div className="space-y-5">
       <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold">Cuotas de préstamos</h1>
@@ -457,7 +457,7 @@ export default function LoanInstallmentsPage() {
             onClick={() => exportToPDF(meta, columns, exportRows)}
             disabled={!exportRows.length}
           >
-            <FileText className="w-4 h-4 mr-1 text-red-600" />
+            <FileText className="w-4 h-4 mr-1 text-rose-700 dark:text-rose-400" />
             PDF
           </Button>
           <Button
@@ -466,7 +466,7 @@ export default function LoanInstallmentsPage() {
             onClick={() => exportToExcel(meta, columns, exportRows)}
             disabled={!exportRows.length}
           >
-            <FileSpreadsheet className="w-4 h-4 mr-1 text-green-600" />
+            <FileSpreadsheet className="w-4 h-4 mr-1 text-emerald-700 dark:text-emerald-400" />
             Excel
           </Button>
         </div>

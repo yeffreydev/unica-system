@@ -47,9 +47,13 @@ export default function AppLayout({
   if (needsOnboarding) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-background">
-        <div className="flex items-center gap-3 text-sm text-muted-foreground">
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+        <div className="flex flex-col items-center gap-4 text-sm text-muted-foreground">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/mascota/explicando.webp" alt="" className="an-float h-36 w-36 object-contain" />
           Preparando la configuración de tu comunidad...
+          <div className="h-1 w-28 overflow-hidden rounded-full bg-secondary">
+            <div className="an-load h-full w-1/2 rounded-full bg-primary" />
+          </div>
         </div>
       </div>
     );
@@ -58,7 +62,7 @@ export default function AppLayout({
   return (
     <LiveProvider>
     <div className="flex flex-col w-screen h-screen bg-background overflow-hidden">
-      <header className="z-20 w-full bg-[hsl(var(--top-header-background))] text-[hsl(var(--top-header-foreground))] border-b border-border/60">
+      <header className="an-fade z-20 w-full border-b border-border/60 bg-[hsl(var(--top-header-background))] text-[hsl(var(--top-header-foreground))]">
         <div className="flex w-full items-center justify-between px-3 sm:px-4 lg:px-6 py-2.5 gap-2">
           <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <Button
@@ -71,7 +75,7 @@ export default function AppLayout({
               <Menu className="h-5 w-5" />
             </Button>
 
-            <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity shrink-0">
+            <Link href="/" className="flex items-center gap-2 shrink-0 transition-transform duration-300 hover:scale-105 active:scale-95">
               <img src="/an-logo.svg" alt="Aqui Nace" className="h-9 w-auto dark:hidden" />
               <img src="/an-logo-light.svg" alt="Aqui Nace" className="h-9 w-auto hidden dark:block" />
             </Link>
@@ -139,8 +143,8 @@ export default function AppLayout({
           </SheetContent>
         </Sheet>
 
-        <main className="min-w-0 flex-1 overflow-y-auto bg-background">
-          <div className="mx-auto pt-4 sm:pt-6 lg:pt-8 pb-24 px-3 sm:px-5 lg:px-8 max-w-7xl">
+        <main className="min-w-0 flex-1 overflow-y-auto overscroll-contain bg-background">
+          <div className="page-stage mx-auto max-w-7xl px-3 pb-24 pt-4 sm:px-5 sm:pt-6 lg:px-8 lg:pt-8">
             {children}
           </div>
         </main>

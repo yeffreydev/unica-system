@@ -627,7 +627,7 @@ export default function Loans() {
                           setDeleteConfirmOpen(true);
                           setDropdownOpen(null);
                         }}
-                        className="cursor-pointer text-gray-600 focus:text-gray-600"
+                        className="cursor-pointer text-muted-foreground focus:text-muted-foreground"
                       >
                         <Trash2 className="w-4 h-4 mr-2" />
                         Eliminar
@@ -1106,7 +1106,7 @@ export default function Loans() {
               setLoanTypeSelected(loanTypes.find(lt => lt.id === selectedApplication?.loan?.loanTypeId) || null);
               setSendMessage(false);
             }}
-            className="bg-green-600 hover:bg-green-700"
+            className=""
           >
             Continuar con Aprobación
           </Button>
@@ -1147,7 +1147,7 @@ export default function Loans() {
               className="min-h-[80px]"
               required
             />
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-muted-foreground">
               Este motivo será visible para el solicitante y ayudará a mejorar futuras solicitudes.
             </p>
           </div>
@@ -1188,11 +1188,11 @@ export default function Loans() {
             {/* User Information */}
             <div className="grid grid-cols-2 gap-4 p-4 bg-gray-50 rounded-lg">
               <div>
-                <Label className="text-sm font-medium text-gray-600">Nombre</Label>
+                <Label className="text-sm font-medium text-muted-foreground">Nombre</Label>
                 <p className="text-lg font-semibold">{selectedApplication.user.name} {selectedApplication.user.lastname}</p>
               </div>
               <div>
-                <Label className="text-sm font-medium text-gray-600">DNI</Label>
+                <Label className="text-sm font-medium text-muted-foreground">DNI</Label>
                 <p className="text-lg font-semibold">{selectedApplication.user.dni}</p>
               </div>
             </div>
@@ -1214,15 +1214,15 @@ export default function Loans() {
 
               {/* Loan Information */}
               {selectedApplication.loan && (
-                <div className="p-4 bg-purple-50 rounded-lg">
-                  <Label className="text-sm font-medium text-purple-700 mb-2 block">Información del Préstamo</Label>
+                <div className="p-4 bg-primary/10 rounded-xl">
+                  <Label className="text-sm font-medium text-primary mb-2 block">Información del Préstamo</Label>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label className="text-xs text-purple-600">Tipo de Préstamo</Label>
+                      <Label className="text-xs text-primary">Tipo de Préstamo</Label>
                       <p className="font-medium">{getLoanTypeDisplay(selectedApplication.loan.loanType)}</p>
                     </div>
                     <div>
-                      <Label className="text-xs text-purple-600">Cuotas</Label>
+                      <Label className="text-xs text-primary">Cuotas</Label>
                       <p className="font-medium">{selectedApplication.loan.initalInstallments} meses</p>
                     </div>
                   </div>
@@ -1232,14 +1232,14 @@ export default function Loans() {
               {/* Purpose */}
               <div className="p-4 bg-yellow-50 rounded-lg">
                 <Label className="text-sm font-medium text-yellow-700 mb-2 block">Propósito del Préstamo</Label>
-                <p className="text-gray-800 leading-relaxed">
+                <p className="text-foreground leading-relaxed">
                   {selectedApplication.purpose || 'No especificado'}
                 </p>
               </div>
 
               {/* Status */}
               <div className="p-4 bg-gray-50 rounded-lg">
-                <Label className="text-sm font-medium text-gray-600 mb-2 block">Estado</Label>
+                <Label className="text-sm font-medium text-muted-foreground mb-2 block">Estado</Label>
                 <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
                   selectedApplication.status === 'approved' ? 'bg-green-100 text-green-800' :
                   selectedApplication.status === 'rejected' ? 'bg-red-100 text-red-800' :
@@ -1262,7 +1262,7 @@ export default function Loans() {
               )}
 
               {/* Dates */}
-              <div className="grid grid-cols-2 gap-4 text-sm text-gray-600">
+              <div className="grid grid-cols-2 gap-4 text-sm text-muted-foreground">
                 <div>
                   <Label className="font-medium">Fecha de Solicitud</Label>
                   <p>{new Date(selectedApplication.createdAt).toLocaleDateString('es-ES')}</p>

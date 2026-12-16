@@ -88,7 +88,7 @@ function Sidebar({ meta }: { meta: HistoryMeta }) {
             </span>
           </div>
           <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
-            <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+            <div className="h-full rounded-full bg-gradient-to-r from-primary to-[#3fd8bf] transition-all duration-700" style={{ width: `${pct}%` }} />
           </div>
           <div className="flex items-center justify-between gap-2 mt-3">
             <span className="text-[11px] text-muted-foreground truncate">

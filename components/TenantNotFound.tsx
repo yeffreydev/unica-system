@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ArrowRight, Globe, RefreshCw, SearchX, WifiOff } from "lucide-react";
+import { ArrowRight, Globe, RefreshCw } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 const PANEL_URL = "https://app.aquinace.com";
@@ -75,14 +75,10 @@ export function TenantNotFound({ code, onRetry }: Props) {
   return (
     <Frame>
       <div className="w-full max-w-lg text-center animate-in fade-in slide-in-from-bottom-2 duration-500">
-        <div className="mx-auto mb-7 relative h-24 w-24">
-          <div className="absolute inset-0 rounded-[28px] bg-primary/10 rotate-6" />
-          <div className="absolute inset-0 rounded-[28px] bg-card border border-border shadow-lg flex items-center justify-center">
-            <SearchX className="h-11 w-11 text-primary" strokeWidth={1.6} />
-          </div>
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/mascota/confundido.webp" alt="" className="an-float mx-auto mb-4 h-44 w-44 object-contain drop-shadow-xl" />
 
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary mb-3">
+        <p className="text-sm font-medium text-primary mb-3">
           Asociación no encontrada
         </p>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground leading-[1.1]">
@@ -122,7 +118,7 @@ export function TenantNotFound({ code, onRetry }: Props) {
             { n: "2", t: "Registra tu asociación", d: "Elige el nombre y el dominio." },
             { n: "3", t: "Configúrala en minutos", d: "Socios, acciones y reuniones." },
           ].map((s) => (
-            <div key={s.n} className="rounded-2xl border border-border/70 bg-card/70 backdrop-blur px-4 py-3.5">
+            <div key={s.n} className="rounded-2xl border border-border/70 bg-card/70 px-4 py-3.5 backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-lift">
               <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary text-[11px] font-bold">
                 {s.n}
               </span>
@@ -151,10 +147,10 @@ export function TenantUnreachable({ code, onRetry }: Props) {
   return (
     <Frame>
       <div className="w-full max-w-md text-center animate-in fade-in slide-in-from-bottom-2 duration-500">
-        <div className="mx-auto mb-7 h-20 w-20 rounded-[24px] bg-card border border-border shadow-lg flex items-center justify-center">
-          <WifiOff className="h-9 w-9 text-amber-500" strokeWidth={1.7} />
-        </div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400 mb-3">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/mascota/dormido.webp" alt="" className="an-float mx-auto mb-4 h-44 w-44 object-contain drop-shadow-xl" />
+
+        <p className="text-sm font-medium text-amber-600 dark:text-amber-400 mb-3">
           Sin conexión con el servidor
         </p>
         <h1 className="text-3xl font-bold tracking-tight text-foreground">

@@ -153,7 +153,7 @@ const LoanApplicationsDashboard = () => {
               placeholder="Buscar en todas las respuestas..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="max-w-md rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              className="max-w-md "
             />
           </div>
 
@@ -183,7 +183,7 @@ const LoanApplicationsDashboard = () => {
                       variant="outline"
                       size="sm"
                       onClick={() => handleViewDetails(submission)}
-                      className="border-indigo-300 text-indigo-600 hover:bg-indigo-50"
+                      className=""
                     >
                       Ver Detalles
                     </Button>
@@ -212,10 +212,10 @@ const LoanApplicationsDashboard = () => {
                   );
                   return (
                     <div key={field.id} className="space-y-1">
-                      <Label className="font-semibold text-gray-700">
+                      <Label className="font-semibold text-muted-foreground">
                         {field.label}
                       </Label>
-                      <p className="text-gray-900">
+                      <p className="text-foreground">
                         {fieldValue ? formatFieldValue(fieldValue) : "N/A"}
                       </p>
                     </div>

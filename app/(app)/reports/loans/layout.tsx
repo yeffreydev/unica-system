@@ -14,8 +14,8 @@ export default function LoansReportLayout({ children }: { children: React.ReactN
   const pathname = usePathname().replace(/\/$/, "");
   return (
     <div>
-      <div className="px-3 md:px-5 pt-3 md:pt-5">
-        <nav className="inline-flex items-center gap-1 rounded-lg border border-border bg-muted/40 p-1">
+      <div className="mb-5">
+        <nav className="inline-flex items-center gap-1 rounded-xl bg-muted p-1">
           {TABS.map((t) => {
             const active = t.exact ? pathname === t.href : pathname.startsWith(t.href);
             return (
@@ -23,9 +23,9 @@ export default function LoansReportLayout({ children }: { children: React.ReactN
                 key={t.href}
                 href={t.href}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                  "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-all duration-200",
                   active
-                    ? "bg-background text-foreground shadow-sm"
+                    ? "bg-card text-primary shadow-soft"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >

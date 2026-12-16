@@ -134,12 +134,12 @@ export default function AttendanceReportPage() {
   };
 
   return (
-    <div className="space-y-4 p-3 md:p-5">
+    <div className="space-y-5">
       <Card>
         <CardHeader className="pb-3">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div>
-              <CardTitle className="text-xl">Reporte de Asistencia</CardTitle>
+              <CardTitle className="text-2xl">Reporte de Asistencia</CardTitle>
               <p className="text-xs md:text-sm text-muted-foreground">A: Asistio, T: Tardanza, F: Falta. Multa = monto pagado por inasistencias.</p>
             </div>
             <div className="grid grid-cols-2 md:flex md:flex-wrap items-center gap-2">
@@ -152,10 +152,10 @@ export default function AttendanceReportPage() {
                 <SelectContent>{monthOptions.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
               </Select>
               <Input placeholder="Buscar nombre..." value={search} onChange={e => setSearch(e.target.value)} className="col-span-2 md:w-[180px]" />
-              <Button onClick={() => exportToPDF(meta, columns, exportRows, totalsRow)} className="bg-red-600 hover:bg-red-700 text-white">
+              <Button onClick={() => exportToPDF(meta, columns, exportRows, totalsRow)} variant="outline" className="[&_svg]:text-rose-600 dark:[&_svg]:text-rose-400">
                 <FileText className="w-4 h-4 mr-1" />PDF
               </Button>
-              <Button onClick={() => exportToExcel(meta, columns, exportRows, totalsRow)} className="bg-green-600 hover:bg-green-700 text-white">
+              <Button onClick={() => exportToExcel(meta, columns, exportRows, totalsRow)} variant="outline" className="[&_svg]:text-emerald-600 dark:[&_svg]:text-emerald-400">
                 <FileSpreadsheet className="w-4 h-4 mr-1" />Excel
               </Button>
             </div>
@@ -163,8 +163,8 @@ export default function AttendanceReportPage() {
         </CardHeader>
       </Card>
 
-      <Card>
-        <CardContent className="p-0 md:p-2">
+      <Card className="overflow-hidden">
+        <CardContent className="p-0">
           <div className="overflow-x-auto relative">
             <table className="w-full text-xs md:text-sm border-collapse">
               <thead className="bg-muted">
@@ -190,8 +190,8 @@ export default function AttendanceReportPage() {
                 ) : filtered.length === 0 ? (
                   <ReportEmptyRow cols={4 + data.months.length + 4} error={failed} onRetry={() => setReload(n => n + 1)} />
                 ) : summary.map(r => (
-                  <tr key={r.userId} className="hover:bg-muted/40">
-                    <td className="sticky left-0 bg-background z-10 px-3 py-2 border-b font-medium">{r.name}</td>
+                  <tr key={r.userId} className="group/row transition-colors hover:bg-accent/60">
+                    <td className="sticky left-0 z-10 bg-card transition-colors group-hover/row:bg-accent px-3 py-2 border-b font-medium">{r.name}</td>
                     <td className="px-3 py-2 border-b">{r.lastname}</td>
                     <td className="px-3 py-2 border-b hidden md:table-cell">{r.dni}</td>
                     {data.months.map(m => {
@@ -200,18 +200,18 @@ export default function AttendanceReportPage() {
                       return (
                         <td key={m} className="text-center px-2 py-2 border-b">
                           <div className="flex justify-center gap-1 text-[11px]">
-                            {c.attended > 0 && <span className="text-green-700">A:{c.attended}</span>}
+                            {c.attended > 0 && <span className="text-emerald-700 dark:text-emerald-400">A:{c.attended}</span>}
                             {c.late > 0 && <span className="text-yellow-700">T:{c.late}</span>}
-                            {c.absent > 0 && <span className="text-red-700">F:{c.absent}</span>}
+                            {c.absent > 0 && <span className="text-rose-700 dark:text-rose-400">F:{c.absent}</span>}
                             {c.attended + c.late + c.absent === 0 && <span className="text-muted-foreground">S/R</span>}
                           </div>
-                          {c.fineAmount > 0 && <div className="text-[10px] text-red-600">{fmtCurrency(c.fineAmount)}</div>}
+                          {c.fineAmount > 0 && <div className="text-[10px] text-rose-700 dark:text-rose-400">{fmtCurrency(c.fineAmount)}</div>}
                         </td>
                       );
                     })}
-                    <td className="text-right px-2 py-2 border-b text-green-700">{r.attended}</td>
+                    <td className="text-right px-2 py-2 border-b text-emerald-700 dark:text-emerald-400">{r.attended}</td>
                     <td className="text-right px-2 py-2 border-b text-yellow-700">{r.late}</td>
-                    <td className="text-right px-2 py-2 border-b text-red-700">{r.absent}</td>
+                    <td className="text-right px-2 py-2 border-b text-rose-700 dark:text-rose-400">{r.absent}</td>
                     <td className="text-right px-2 py-2 border-b">{fmtCurrency(r.fineAmount)}</td>
                   </tr>
                 ))}

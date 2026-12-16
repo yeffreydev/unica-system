@@ -139,7 +139,7 @@ export default function AssemblyListPage() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Asambleas realizadas</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">Asambleas realizadas</h1>
           <p className="text-sm text-muted-foreground">Historial de sesiones con su acta y estado de confirmación.</p>
         </div>
         <Button asChild variant="outline">

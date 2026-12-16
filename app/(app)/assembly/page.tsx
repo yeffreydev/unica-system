@@ -124,7 +124,7 @@ export default function Assembly() {
         {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div className="space-y-1 min-w-0">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Asamblea General</h1>
+            <h1 className="text-3xl font-semibold tracking-tight">Asamblea General</h1>
             <p className="text-sm sm:text-base text-muted-foreground">
               Gestiona y administra las sesiones de asamblea de la cooperativa
             </p>

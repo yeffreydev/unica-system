@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -178,7 +179,7 @@ function TrendBadge({ value }: { value: number }) {
 
 interface KpiCardProps {
   label: string;
-  value: string;
+  value: number;
   Icon: LucideIcon;
   /** Nombre de variable CSS Aqui Nace: --primary o --chart-1..5. */
   tintVar: string;
@@ -190,19 +191,21 @@ function KpiCard({ label, value, Icon, tintVar, trend, hint }: KpiCardProps) {
   const tint = `hsl(var(${tintVar}))`;
   const tintSoft = `hsl(var(${tintVar}) / 0.10)`;
   return (
-    <Card className="border-border hover:border-foreground/20 transition-colors">
+    <Card className="group transition-all duration-300 hover:-translate-y-1 hover:shadow-lift">
       <CardContent className="p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-xs font-medium text-muted-foreground truncate">{label}</p>
-            <p className="text-xl font-semibold tracking-tight mt-1 tabular-nums">{value}</p>
+            <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">
+              <AnimatedNumber value={value} format={(n) => String(Math.round(n))} />
+            </p>
             <div className="mt-2 flex items-center gap-2">
               {typeof trend === "number" && <TrendBadge value={trend} />}
               {hint && <span className="text-[11px] text-muted-foreground">{hint}</span>}
             </div>
           </div>
           <div
-            className="h-10 w-10 shrink-0 rounded-md flex items-center justify-center"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110"
             style={{ backgroundColor: tintSoft }}
           >
             <Icon className="h-5 w-5" style={{ color: tint }} />
@@ -226,7 +229,7 @@ function PortfolioStat({ label, value, Icon, tintVar, hint }: PortfolioStatProps
   const tint = `hsl(var(${tintVar}))`;
   const tintSoft = `hsl(var(${tintVar}) / 0.10)`;
   return (
-    <div className="rounded-md border border-border p-3 transition-colors hover:bg-muted/30">
+    <div className="rounded-xl border border-border/70 p-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-soft">
       <div className="flex items-center gap-2">
         <div
           className="h-8 w-8 rounded-md flex items-center justify-center shrink-0"
@@ -244,11 +247,12 @@ function PortfolioStat({ label, value, Icon, tintVar, hint }: PortfolioStatProps
 
 function DashboardSkeleton() {
   return (
-    <div className="flex-1 space-y-4 pt-6">
+    <div className="flex-1 space-y-5">
       <div className="flex items-center justify-between">
         <Skeleton className="h-9 w-48" />
         <Skeleton className="h-9 w-32" />
       </div>
+      <Skeleton className="h-40 w-full rounded-3xl" />
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <Card key={i}>
@@ -318,9 +322,8 @@ export default function Dashboard() {
     return (
       <div className="flex-1 flex items-center justify-center py-24">
         <div className="flex flex-col items-center gap-3 text-center max-w-sm">
-          <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center">
-            <AlertCircle className="h-6 w-6 text-muted-foreground" />
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/mascota/triste.webp" alt="" className="an-float h-32 w-32 object-contain" />
           <h2 className="text-lg font-semibold">No se pudo cargar el panel</h2>
           <p className="text-sm text-muted-foreground">
             Hubo un problema al obtener los datos. Verifica tu conexión e intenta de nuevo.
@@ -350,106 +353,100 @@ export default function Dashboard() {
   const capitalGoal = computeCapitalGoal(data.socialCapital.total);
 
   return (
-    <div className="flex-1 space-y-4 pt-6 pb-10">
+    <div className="flex-1 space-y-5 pb-10">
       {/* Header */}
-      <div className="rounded-lg border bg-card p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <CalendarDays className="h-3.5 w-3.5" />
-              <span className="capitalize">{today}</span>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <CalendarDays className="h-4 w-4" />
+            <span className="first-letter:uppercase">{today}</span>
+          </p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight">Panel de control</h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {error ? (
+            <div className="flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs text-muted-foreground">
+              <AlertCircle className="h-3 w-3" />
+              Datos sin actualizar
             </div>
-            <h1 className="text-2xl font-semibold tracking-tight mt-1">Panel de Control</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Resumen financiero y operativo de tu única
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            {error ? (
-              <div className="flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs text-muted-foreground">
-                <AlertCircle className="h-3 w-3" />
-                Datos sin actualizar
-              </div>
-            ) : (
-              <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs text-primary">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inset-0 animate-ping rounded-full bg-primary opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-                </span>
-                {lastUpdated
-                  ? `Actualizado ${lastUpdated.toLocaleTimeString("es-PE", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}`
-                  : "En vivo"}
-              </div>
-            )}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => fetchData(true)}
-              disabled={refreshing}
-            >
-              <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${refreshing ? "animate-spin" : ""}`} />
-              Actualizar
-            </Button>
-            <Button asChild size="sm">
-              <Link href="/assembly">
-                Ir a Asamblea
-                <ArrowUpRight className="h-3.5 w-3.5 ml-1" />
-              </Link>
-            </Button>
-          </div>
+          ) : (
+            <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs text-primary">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inset-0 animate-ping rounded-full bg-primary opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+              </span>
+              {lastUpdated
+                ? `Actualizado ${lastUpdated.toLocaleTimeString("es-PE", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}`
+                : "En vivo"}
+            </div>
+          )}
+          <Button variant="outline" size="sm" onClick={() => fetchData(true)} disabled={refreshing}>
+            <RefreshCw className={refreshing ? "animate-spin" : ""} />
+            Actualizar
+          </Button>
+          <Button asChild size="sm" className="group">
+            <Link href="/assembly">
+              Ir a asamblea
+              <ArrowUpRight className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </Link>
+          </Button>
         </div>
       </div>
 
       {/* Capital total = PV + saldo en caja */}
       {data.totalCapital && (
-        <Card className="border-primary/40">
-          <CardContent className="p-4 sm:p-5">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-muted-foreground">Capital total</p>
-                <p className="text-3xl font-semibold tracking-tight tabular-nums mt-1">
-                  {formatCurrency(data.totalCapital.total)}
-                </p>
-                <p className="text-[11px] text-muted-foreground mt-1">
-                  Capital total = PV + Saldo en caja · PV = A − B
-                </p>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 lg:min-w-[560px]">
-                {[
-                  { k: "A", label: "Préstamos acumulados", v: data.totalCapital.loansGranted },
-                  { k: "B", label: "Pagos de capital acumulados", v: data.totalCapital.principalPaid },
-                  { k: "PV", label: "Préstamos vigentes", v: data.totalCapital.outstanding },
-                  { k: "Caja", label: "Saldo en caja", v: data.totalCapital.cash },
-                ].map((x) => (
-                  <div key={x.k} className="rounded-md border bg-muted/30 px-3 py-2 min-w-0">
-                    <p className="text-[10px] font-semibold text-primary">{x.k}</p>
-                    <p className="text-sm font-semibold tabular-nums truncate">{formatCurrency(x.v)}</p>
-                    <p className="text-[10px] text-muted-foreground truncate" title={x.label}>{x.label}</p>
-                  </div>
-                ))}
-              </div>
+        <section className="brand-panel relative isolate overflow-hidden rounded-3xl p-5 shadow-lift sm:p-7">
+          <div className="pointer-events-none absolute inset-0" aria-hidden>
+            <div className="an-aurora absolute -right-16 -top-28 h-72 w-72 rounded-full bg-[#3fd8bf]/30 blur-[80px]" />
+            <div className="an-aurora absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-[#021a17]/50 blur-[80px]" style={{ ["--delay" as string]: "-8s" }} />
+          </div>
+          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-[#9ff3e2]">Capital total</p>
+              <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
+                <AnimatedNumber value={data.totalCapital.total} format={formatCurrency} duration={1300} />
+              </p>
+              <p className="mt-2 text-xs text-white/75">Capital total = PV + Saldo en caja, donde PV = A − B</p>
             </div>
-          </CardContent>
-        </Card>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:min-w-[580px]">
+              {[
+                { k: "A", label: "Préstamos acumulados", v: data.totalCapital.loansGranted },
+                { k: "B", label: "Pagos de capital acumulados", v: data.totalCapital.principalPaid },
+                { k: "PV", label: "Préstamos vigentes", v: data.totalCapital.outstanding },
+                { k: "Caja", label: "Saldo en caja", v: data.totalCapital.cash },
+              ].map((x, i) => (
+                <div
+                  key={x.k}
+                  className="an-pop min-w-0 rounded-2xl border border-white/15 bg-white/10 px-3.5 py-3 transition-colors hover:bg-white/20"
+                  style={{ ["--i" as string]: i + 4 }}
+                >
+                  <p className="text-[11px] font-semibold text-[#9ff3e2]">{x.k}</p>
+                  <p className="truncate text-base font-semibold tabular-nums">{formatCurrency(x.v)}</p>
+                  <p className="truncate text-[11px] text-white/75" title={x.label}>{x.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
       )}
 
       {/* Primary KPI grid */}
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="border-primary/30 hover:border-primary/50 transition-colors">
+        <Card className="transition-all duration-300 hover:-translate-y-1 hover:shadow-lift">
           {/* Capital Social = card destacado (acento primary, sin degradados). */}
           <CardContent className="p-4">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-xs font-medium text-muted-foreground truncate">Capital Social</p>
-                <p className="text-xl font-semibold tracking-tight mt-1 tabular-nums">
-                  {formatCurrency(data.socialCapital.total)}
+                <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
+                  <AnimatedNumber value={data.socialCapital.total} format={formatCurrency} />
                 </p>
                 <p className="mt-1 text-[11px] text-muted-foreground">Valor total de acciones</p>
               </div>
-              <div className="h-10 w-10 shrink-0 rounded-md flex items-center justify-center bg-primary/10">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10">
                 <Wallet className="h-5 w-5 text-primary" />
               </div>
             </div>
@@ -476,21 +473,21 @@ export default function Dashboard() {
         </Card>
         <KpiCard
           label="Total Socios"
-          value={data.totalUsers.total.toString()}
+          value={data.totalUsers.total}
           Icon={Users}
           tintVar="--chart-2"
           hint="Socios registrados"
         />
         <KpiCard
           label="Préstamos Activos"
-          value={`${data.activeLoans.total}`}
+          value={data.activeLoans.total}
           Icon={CreditCard}
           tintVar="--chart-3"
           hint={formatCurrency(totalLoanAmount, true)}
         />
         <KpiCard
           label="Solicitudes Pendientes"
-          value={data.pendingApplications.total.toString()}
+          value={data.pendingApplications.total}
           Icon={FileClock}
           tintVar="--chart-4"
           hint="Por revisar"
@@ -499,7 +496,7 @@ export default function Dashboard() {
 
       {/* Monthly trend KPIs */}
       <div className="grid gap-3 md:grid-cols-3">
-        <Card className="border-border">
+        <Card className="transition-shadow duration-300 hover:shadow-lift">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
               <CreditCard className="h-4 w-4 text-primary" />
@@ -508,14 +505,16 @@ export default function Dashboard() {
             <TrendBadge value={data.loansLastMonth.percentageChange} />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{data.loansLastMonth.currentMonth}</div>
+            <div className="text-3xl font-semibold tabular-nums">
+              <AnimatedNumber value={data.loansLastMonth.currentMonth} format={(n) => String(Math.round(n))} />
+            </div>
             <p className="text-xs text-muted-foreground mt-1">
               vs {data.loansLastMonth.previousMonth} mes anterior
             </p>
           </CardContent>
         </Card>
 
-        <Card className="border-border">
+        <Card className="transition-shadow duration-300 hover:shadow-lift">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
               <Coins className="h-4 w-4" style={{ color: "hsl(var(--chart-2))" }} />
@@ -524,14 +523,16 @@ export default function Dashboard() {
             <TrendBadge value={data.interestLastMonth.percentageChange} />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(data.interestLastMonth.currentMonth)}</div>
+            <div className="text-3xl font-semibold tabular-nums">
+              <AnimatedNumber value={data.interestLastMonth.currentMonth} format={formatCurrency} />
+            </div>
             <p className="text-xs text-muted-foreground mt-1">
               vs {formatCurrency(data.interestLastMonth.previousMonth, true)} mes anterior
             </p>
           </CardContent>
         </Card>
 
-        <Card className="border-border">
+        <Card className="transition-shadow duration-300 hover:shadow-lift">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
               <PiggyBank className="h-4 w-4" style={{ color: "hsl(var(--chart-3))" }} />
@@ -540,7 +541,9 @@ export default function Dashboard() {
             <TrendBadge value={data.depositsLastMonth.percentageChange} />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(data.depositsLastMonth.currentMonth)}</div>
+            <div className="text-3xl font-semibold tabular-nums">
+              <AnimatedNumber value={data.depositsLastMonth.currentMonth} format={formatCurrency} />
+            </div>
             <p className="text-xs text-muted-foreground mt-1">
               vs {formatCurrency(data.depositsLastMonth.previousMonth, true)} mes anterior
             </p>
@@ -550,7 +553,7 @@ export default function Dashboard() {
 
       {/* Cartera de préstamos: desembolsado, recuperado, intereses,
           saldo pendiente, y badge de cuotas vencidas. */}
-      <Card className="border-border">
+      <Card className="transition-shadow duration-300 hover:shadow-lift">
         <CardHeader className="pb-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle className="text-base flex items-center gap-2">
@@ -559,11 +562,7 @@ export default function Dashboard() {
             </CardTitle>
             {data.overdueInstallments.count > 0 && (
               <span
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
-                style={{
-                  backgroundColor: "hsl(var(--chart-4) / 0.15)",
-                  color: "hsl(var(--chart-4))",
-                }}
+                className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-xs font-medium text-amber-800 dark:text-amber-300"
               >
                 <AlertCircle className="h-3 w-3" />
                 {data.overdueInstallments.count} cuota
@@ -610,7 +609,7 @@ export default function Dashboard() {
 
       {/* Charts row */}
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2 hover:shadow-sm transition-shadow">
+        <Card className="lg:col-span-2 transition-shadow duration-300 hover:shadow-lift">
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <CardTitle className="text-base flex items-center gap-2">
@@ -625,7 +624,7 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="hover:shadow-sm transition-shadow">
+        <Card className="transition-shadow duration-300 hover:shadow-lift">
           <CardHeader className="pb-2">
             <CardTitle className="text-base flex items-center gap-2">
               <CreditCard className="h-4 w-4 text-primary" />
@@ -640,7 +639,7 @@ export default function Dashboard() {
       </div>
 
       {/* Deposits vs Withdrawals full width */}
-      <Card className="hover:shadow-sm transition-shadow">
+      <Card className="transition-shadow duration-300 hover:shadow-lift">
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <CardTitle className="text-base flex items-center gap-2">
@@ -657,7 +656,7 @@ export default function Dashboard() {
 
       {/* Bottom row */}
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="hover:shadow-sm transition-shadow">
+        <Card className="transition-shadow duration-300 hover:shadow-lift">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
               <CreditCard className="h-3.5 w-3.5 text-primary" />
@@ -669,7 +668,7 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="hover:shadow-sm transition-shadow">
+        <Card className="transition-shadow duration-300 hover:shadow-lift">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
               <PiggyBank className="h-3.5 w-3.5 text-primary" />
@@ -681,7 +680,7 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="hover:shadow-sm transition-shadow">
+        <Card className="transition-shadow duration-300 hover:shadow-lift">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
               <Trophy className="h-3.5 w-3.5 text-primary" />
@@ -725,7 +724,7 @@ export default function Dashboard() {
       </div>
 
       {/* Próximas cuotas a vencer */}
-      <Card className="hover:shadow-sm transition-shadow">
+      <Card className="transition-shadow duration-300 hover:shadow-lift">
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <CardTitle className="text-base flex items-center gap-2">
@@ -755,10 +754,10 @@ export default function Dashboard() {
                 return (
                   <div
                     key={inst.id}
-                    className={`rounded-md border p-3 hover:bg-muted/30 transition-colors ${
+                    className={`rounded-xl border p-3 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-soft ${
                       urgent ? "border-l-2" : "border-border"
                     }`}
-                    style={urgent ? { borderLeftColor: "hsl(var(--chart-4))" } : undefined}
+                    style={urgent ? { borderLeftColor: "#d97706" } : undefined}
                   >
                     <div className="flex items-center gap-2">
                       <Avatar className="h-7 w-7 border">
@@ -782,18 +781,11 @@ export default function Dashboard() {
                         {formatCurrency(totalDue, true)}
                       </span>
                       <span
-                        className="text-[10px] font-medium rounded-full px-2 py-0.5"
-                        style={
+                        className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                           urgent
-                            ? {
-                                backgroundColor: "hsl(var(--chart-4) / 0.15)",
-                                color: "hsl(var(--chart-4))",
-                              }
-                            : {
-                                backgroundColor: "hsl(var(--primary) / 0.10)",
-                                color: "hsl(var(--primary))",
-                              }
-                        }
+                            ? "bg-amber-500/15 text-amber-800 dark:text-amber-300"
+                            : "bg-primary/10 text-primary"
+                        }`}
                       >
                         {daysLeft === 0 ? "hoy" : `${daysLeft}d`}
                       </span>

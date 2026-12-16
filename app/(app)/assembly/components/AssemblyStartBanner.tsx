@@ -16,7 +16,7 @@ export function AssemblyStartBanner({
 }: AssemblyStartBannerProps) {
   return (
     <div className="w-full">
-      <div className="relative overflow-hidden rounded-lg border bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent border-amber-500/20">
+      <div className="relative overflow-hidden rounded-3xl border bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent border-amber-500/20">
         <div className="p-5 md:p-6 flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -27,9 +27,9 @@ export function AssemblyStartBanner({
               <span className="text-xs text-muted-foreground">Asamblea programada</span>
             </div>
             <div className="text-right">
-              <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Tiempo sin iniciar</div>
-              <div className="text-xl font-bold text-foreground tabular-nums">{waitingElapsed}</div>
-              <div className="mt-1 text-[10px] text-muted-foreground">Programada: {upcomingDateLabel} · {upcomingTimeLabel}</div>
+              <div className="text-xs text-muted-foreground">Tiempo sin iniciar</div>
+              <div className="text-2xl font-semibold text-foreground tabular-nums">{waitingElapsed}</div>
+              <div className="mt-1 text-xs text-muted-foreground">Programada: {upcomingDateLabel} · {upcomingTimeLabel}</div>
             </div>
           </div>
 
