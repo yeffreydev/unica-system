@@ -1,144 +1,164 @@
 "use client";
 
-import { useState } from "react";
-import { CloudOff, RefreshCw, Check, AlertTriangle } from "lucide-react";
+import { FormEvent, useState } from "react";
+import { AlertTriangle, CloudOff, Loader2, RefreshCw, Wifi } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { SYNCED, SyncDot, UNSYNCED } from "@/components/desktop/SyncBadge";
+import { SyncRunResult, useSync } from "@/context/SyncContext";
 import { cn } from "@/lib/utils";
-import { useSync } from "@/hooks/useSync";
 
 function timeAgo(iso: string | null): string {
-  if (!iso) return "nunca";
-  const diff = Date.now() - new Date(iso).getTime();
-  const min = Math.floor(diff / 60_000);
-  if (min < 1) return "recién";
-  if (min < 60) return `hace ${min} min`;
+  if (!iso) return "Nunca";
+  const min = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
+  if (min < 1) return "Recién";
+  if (min < 60) return `Hace ${min} min`;
   const h = Math.floor(min / 60);
-  if (h < 24) return `hace ${h} h`;
-  return `hace ${Math.floor(h / 24)} d`;
+  return h < 24 ? `Hace ${h} h` : `Hace ${Math.floor(h / 24)} d`;
 }
 
 /**
- * Botón de sincronizar del header. Siempre se puede apretar — incluso sin
- * internet, donde sirve para ver qué quedó pendiente y reintentar.
- *
- * En el navegador no aparece: ahí no hay base local que sincronizar.
+ * Estado de la base local en el header: verde si la nube ya tiene todo, rojo si
+ * falta subir algo. En el navegador no aparece: ahí no hay base local.
  */
 export default function SyncButton() {
-  const { desktop, status, syncing, lastResult, sync } = useSync();
-  const [open, setOpen] = useState(false);
+  const { desktop, status, syncing, sync } = useSync();
+  const [result, setResult] = useState<SyncRunResult | null>(null);
+  if (!desktop || !status) return null;
 
-  if (!desktop) return null;
-
-  const pending = status?.pending ?? 0;
-  const failed = Boolean(status?.lastError);
-  const offline = status ? !status.online : false;
-
-  const label = syncing
-    ? "Sincronizando..."
-    : pending > 0
-      ? `${pending} cambio${pending === 1 ? "" : "s"} sin subir`
-      : offline || failed
-        ? "Sin conexión"
-        : "Todo sincronizado";
+  const { pending, online, needsLogin, failed } = status;
+  const synced = pending === 0;
+  const label = syncing ? "Sincronizando" : synced ? "Todo sincronizado" : `${pending} sin sincronizar`;
+  const progress = status.progress;
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-8 gap-1.5 rounded-lg px-2 text-muted-foreground hover:text-foreground hover:bg-secondary"
-          title={label}
-          aria-label={label}
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className={cn(
+            "inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-medium tabular-nums outline-none transition-transform focus-visible:ring-2 focus-visible:ring-ring active:scale-95",
+            synced ? SYNCED : UNSYNCED,
+          )}
         >
-          {offline || failed ? (
-            <CloudOff className={cn("h-4 w-4", failed && "text-amber-500")} />
-          ) : (
-            <RefreshCw className={cn("h-4 w-4", syncing && "animate-spin")} />
-          )}
-          {pending > 0 && (
-            <span className="rounded-full bg-amber-500/15 px-1.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400 tabular-nums">
-              {pending}
-            </span>
-          )}
-        </Button>
-      </DropdownMenuTrigger>
+          {syncing ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <SyncDot synced={synced} />}
+          {label}
+          {!online && !syncing && <CloudOff className="h-3.5 w-3.5 opacity-70" aria-label="Sin internet" />}
+        </button>
+      </PopoverTrigger>
 
-      <DropdownMenuContent align="end" className="w-72 mt-1.5 rounded-lg shadow-lg border-border/60">
-        <div className="px-3 py-2.5 border-b border-border/50">
-          <p className="text-sm font-semibold text-foreground">Sincronización</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {status?.tenantCode ?? "Sin asociación enlazada"}
+      <PopoverContent align="end" className="w-80 rounded-2xl p-0">
+        <div className="border-b px-4 py-3.5">
+          <p className="font-semibold">{synced ? "Todo está en la nube" : "Falta subir a la nube"}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {synced
+              ? "Puedes seguir trabajando aunque se vaya el internet."
+              : "Está guardado en esta computadora. Se sube solo cuando haya internet."}
           </p>
         </div>
 
-        <div className="px-3 py-2.5 space-y-1.5 text-xs">
-          <Row label="Cambios sin subir" value={String(pending)} />
-          <Row label="Última sincronización" value={timeAgo(status?.lastRunAt ?? null)} />
-          <Row label="Últimos datos bajados" value={timeAgo(status?.lastPulledAt ?? null)} />
-          {lastResult && (
-            <Row
-              label="Último ciclo"
-              value={`${lastResult.pushed} subidos · ${lastResult.pulled} bajados`}
+        <dl className="space-y-2 px-4 py-3.5 text-sm">
+          <Row label="Conexión">
+            <span className="inline-flex items-center gap-1.5">
+              {online ? <Wifi className="h-3.5 w-3.5" /> : <CloudOff className="h-3.5 w-3.5" />}
+              {online ? "Con internet" : "Sin internet"}
+            </span>
+          </Row>
+          <Row label="Por subir">{pending}</Row>
+          <Row label="Datos de la nube">{timeAgo(status.lastPulledAt)}</Row>
+          <Row label="Asociación">{status.tenantCode}</Row>
+        </dl>
+
+        {syncing && progress && progress.total > 0 && (
+          <div className="mx-4 mb-3.5 h-1.5 overflow-hidden rounded-full bg-secondary">
+            <div
+              className="h-full origin-left rounded-full bg-primary transition-transform duration-300"
+              style={{ transform: `scaleX(${progress.done / progress.total})` }}
             />
-          )}
-        </div>
-
-        {status?.lastError && (
-          <div className="mx-3 mb-2 flex items-start gap-2 rounded-md bg-amber-500/10 px-2.5 py-2">
-            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
-            <p className="text-[11px] leading-relaxed text-amber-700 dark:text-amber-300">
-              {status.lastError}
-            </p>
           </div>
         )}
 
-        {!status?.lastError && !syncing && pending === 0 && (
-          <div className="mx-3 mb-2 flex items-center gap-2 rounded-md bg-emerald-500/10 px-2.5 py-2">
-            <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-            <p className="text-[11px] text-emerald-700 dark:text-emerald-300">
-              Todo lo de esta máquina ya está en la nube
-            </p>
-          </div>
+        {failed > 0 && (
+          <Notice>
+            La nube no aceptó {failed === 1 ? "un registro" : `${failed} registros`}. {status.failedMessage}
+          </Notice>
+        )}
+        {status.lastError && !needsLogin && <Notice>{status.lastError}</Notice>}
+        {result && !syncing && result.conflicts > 0 && (
+          <Notice>
+            {result.conflicts === 1 ? "Un registro cambió" : `${result.conflicts} registros cambiaron`} también en la nube después que acá. Quedó la versión de la nube.
+          </Notice>
         )}
 
-        <DropdownMenuItem
-          className="cursor-pointer py-2 mx-1 mb-1 rounded-md text-sm"
-          onSelect={(e) => {
-            e.preventDefault();
-            void sync();
-          }}
-        >
-          <RefreshCw className={cn("mr-2 h-4 w-4", syncing && "animate-spin")} />
-          <span>{syncing ? "Sincronizando..." : "Sincronizar ahora"}</span>
-        </DropdownMenuItem>
-
-        <DropdownMenuItem
-          className="cursor-pointer py-2 mx-1 mb-1 rounded-md text-sm text-muted-foreground"
-          onSelect={(e) => {
-            e.preventDefault();
-            void sync({ full: true });
-          }}
-        >
-          <RefreshCw className="mr-2 h-4 w-4" />
-          <span>Volver a bajar todo</span>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        {needsLogin ? (
+          <SessionForm />
+        ) : (
+          <div className="flex flex-col gap-1 px-4 pb-4">
+            <Button disabled={syncing} onClick={async () => setResult(await sync())}>
+              <RefreshCw className={cn("mr-2 h-4 w-4", syncing && "animate-spin")} />
+              {syncing ? "Sincronizando" : "Sincronizar ahora"}
+            </Button>
+            <Button variant="ghost" size="sm" className="text-muted-foreground" disabled={syncing} onClick={async () => setResult(await sync({ full: true }))}>
+              Volver a bajar todo
+            </Button>
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+/** La sesión en la nube dura unos días; sin ella se trabaja pero no se sube. */
+function SessionForm() {
+  const { signIn } = useSync();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      await signIn(username, password);
+    } catch (err) {
+      const message = (err as { response?: { data?: { message?: string } } }).response?.data?.message;
+      setError(message ?? "No se pudo conectar con la nube.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-2 border-t px-4 py-4">
+      <p className="text-sm font-medium">Confirma tu cuenta para seguir sincronizando</p>
+      <Input aria-label="Usuario" placeholder="Usuario" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />
+      <Input aria-label="Contraseña" placeholder="Contraseña" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <Button type="submit" disabled={busy || !username.trim() || !password}>
+        {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+        Conectar con la nube
+      </Button>
+    </form>
+  );
+}
+
+function Notice({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="mx-4 mb-3.5 flex items-start gap-2 rounded-xl bg-amber-500/10 px-3 py-2.5 text-sm leading-snug text-amber-800 dark:text-amber-200">
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+      <span className="min-w-0 break-words">{children}</span>
+    </p>
+  );
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="font-medium text-foreground tabular-nums">{value}</span>
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 truncate font-medium tabular-nums">{children}</dd>
     </div>
   );
 }

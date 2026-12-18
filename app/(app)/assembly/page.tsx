@@ -12,6 +12,7 @@ import { ScheduleRunStatusesTypes } from "./types";
 import { Button } from "@/components/ui/button";
 import { Settings, ListChecks } from "lucide-react";
 import Link from "next/link";
+import { FinishedAssemblies } from "@/components/desktop/FinishedAssemblies";
 
 
 export default function Assembly() {
@@ -180,6 +181,7 @@ export default function Assembly() {
               totalSteps={totalSteps}
               currentStepMeta={currentStepMeta}
               place={assembly.lastRun?.place ?? assembly.place}
+              date={assembly.lastRun?.startAt}
             />
           )
         }
@@ -196,6 +198,8 @@ export default function Assembly() {
         place={assembly.place}
       />}
       
+
+      <FinishedAssemblies />
 
   {/* Últimas Asambleas 
        <HistoricalSummary

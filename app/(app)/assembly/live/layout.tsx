@@ -1,6 +1,7 @@
 'use client'
 import { useAssembly } from "@/app/(app)/assembly/AssemblyContext";
 import { assemblySteps } from "../steps";
+import { AssemblyDateNotice } from "../components/AssemblyDateNotice";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -153,6 +154,7 @@ export default function StepLayout({ children }: { children: React.ReactNode }) 
               )}
             </div>
           </div>
+          <AssemblyDateNotice date={assembly?.lastRun?.startAt} className="mt-3" />
           <div className="mt-3">
             <div className="flex justify-between mb-1 text-[11px] text-muted-foreground">
               <span>Progreso</span>

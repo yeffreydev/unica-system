@@ -5,7 +5,8 @@ import { AuthShell } from "@/components/auth/AuthShell";
 import { useTenant } from "@/context/TenantContext";
 
 export default function LoginPage() {
-  const { tenant, code } = useTenant();
+  const { tenant, code, desktop } = useTenant();
+  const fresh = desktop && !tenant;
   // Algunas asociaciones tienen el dominio como nombre: en ese caso se muestra
   // solo el subdominio, capitalizado, en vez de "xxx.aquinace.com".
   const rawName = tenant?.name?.trim() ?? "";
@@ -14,11 +15,15 @@ export default function LoginPage() {
 
   return (
     <AuthShell
-      eyebrow="Te damos la bienvenida a"
-      title={displayName}
-      text="Asambleas, ahorros, préstamos y utilidades de tu comunidad, claros para todos los socios."
+      eyebrow={fresh ? "Aquí Nace para computadora" : "Te damos la bienvenida a"}
+      title={fresh ? "Tu asamblea no depende del internet" : displayName}
+      text={
+        desktop
+          ? "Todo queda guardado en esta computadora y se sube a la nube cuando hay conexión."
+          : "Asambleas, ahorros, préstamos y utilidades de tu comunidad, claros para todos los socios."
+      }
       mascot="saludando"
-      badge={code || "aquinace.com"}
+      badge={desktop ? "Funciona sin internet" : code || "aquinace.com"}
     >
       <LoginForm />
 

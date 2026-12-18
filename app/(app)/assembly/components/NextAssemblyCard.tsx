@@ -9,6 +9,8 @@ import { useMemo, useState } from "react";
 import { apiRescheduleNextAssembly } from "../api";
 import { sileo } from "sileo";
 
+import { AssemblyDateNotice } from "./AssemblyDateNotice";
+
 interface NextAssemblyCardProps {
   upcomingDateLabel: string;
   upcomingTimeLabel: string;
@@ -108,6 +110,7 @@ export function NextAssemblyCard({
           </div>
         </div>
         <CardContent className="space-y-6 pt-6">
+          <AssemblyDateNotice date={upcomingISO} noteOnly />
           <div>
             <h4 className="font-semibold text-foreground mb-3">Agenda preliminar</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

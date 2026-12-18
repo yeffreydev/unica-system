@@ -8,6 +8,7 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import SyncButton from "@/components/SyncButton";
 import LiveDock from "@/components/live/LiveDock";
 import { LiveProvider } from "@/context/LiveContext";
+import { SyncProvider } from "@/context/SyncContext";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -61,9 +62,10 @@ export default function AppLayout({
 
   return (
     <LiveProvider>
+    <SyncProvider>
     <div className="flex flex-col w-screen h-screen bg-background overflow-hidden">
       <header className="an-fade z-20 w-full border-b border-border/60 bg-[hsl(var(--top-header-background))] text-[hsl(var(--top-header-foreground))]">
-        <div className="flex w-full items-center justify-between px-3 sm:px-4 lg:px-6 py-2.5 gap-2">
+        <div data-window-header data-tauri-drag-region className="flex w-full items-center justify-between px-3 sm:px-4 lg:px-6 py-2.5 gap-2">
           <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <Button
               variant="ghost"
@@ -93,7 +95,7 @@ export default function AppLayout({
             </div>
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             {/* Solo aparece en el instalador: es el estado de la base local. */}
             <SyncButton />
             <ThemeToggle />
@@ -152,6 +154,7 @@ export default function AppLayout({
         <LiveDock />
       </div>
     </div>
+    </SyncProvider>
     </LiveProvider>
   );
 }

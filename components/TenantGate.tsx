@@ -1,6 +1,7 @@
 "use client";
 import { ReactNode } from "react";
 import { useTenant } from "@/context/TenantContext";
+import { DesktopFailed, DesktopStarting } from "./desktop/DesktopScreens";
 import { TenantNotFound, TenantUnreachable } from "./TenantNotFound";
 
 /** Pantalla de carga mínima mientras se resuelve el dominio. */
@@ -23,7 +24,10 @@ function Resolving() {
  * tiene, muestra el error bonito y nada más: ni login ni menús.
  */
 export function TenantGate({ children }: { children: ReactNode }) {
-  const { status, code, refresh } = useTenant();
+  const { status, code, desktop, refresh } = useTenant();
+
+  if (desktop && status === "loading") return <DesktopStarting />;
+  if (desktop && status === "unreachable") return <DesktopFailed onRetry={refresh} />;
 
   if (status === "loading") return <Resolving />;
   if (status === "missing") return <TenantNotFound code={code} onRetry={refresh} />;

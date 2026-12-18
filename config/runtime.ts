@@ -14,12 +14,16 @@ export function isDesktop(): boolean {
   return Boolean(w.__TAURI_INTERNALS__ ?? w.__TAURI__);
 }
 
-/** Puerto del sidecar; el instalador lo fija al arrancarlo. */
-export const LOCAL_API_PORT = process.env.NEXT_PUBLIC_LOCAL_API_PORT || "4100";
-
-export const LOCAL_API_HOST = `http://127.0.0.1:${LOCAL_API_PORT}`;
+/**
+ * Dirección del sidecar. La app elige un puerto libre al arrancar y lo deja en
+ * la ventana antes de que cargue la página (src-tauri/src/lib.rs).
+ */
+function localApiHost(): string {
+  const port = (window as unknown as { __AN_LOCAL_PORT__?: number }).__AN_LOCAL_PORT__ ?? 4100;
+  return `http://127.0.0.1:${port}`;
+}
 
 /** Base URL efectiva de la API para esta ejecución. */
 export function resolveApiHost(cloudHost: string | undefined): string {
-  return isDesktop() ? LOCAL_API_HOST : (cloudHost ?? "");
+  return isDesktop() ? localApiHost() : (cloudHost ?? "");
 }

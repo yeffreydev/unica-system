@@ -88,7 +88,7 @@ interface AuthShellProps {
 export function AuthShell({ eyebrow, title, text, mascot = "saludando", badge, children }: AuthShellProps) {
   return (
     <div className="flex min-h-[100dvh] w-full flex-col bg-background lg:flex-row lg:p-4">
-      <aside className="brand-panel relative flex flex-col overflow-hidden px-6 pb-16 pt-6 sm:px-10 lg:w-[52%] lg:rounded-[32px] lg:px-12 lg:py-10">
+      <aside data-window-inset data-tauri-drag-region className="brand-panel relative flex flex-col overflow-hidden px-6 pb-16 pt-6 sm:px-10 lg:w-[52%] lg:rounded-[32px] lg:px-12 lg:py-10">
         <div className="pointer-events-none absolute inset-0" aria-hidden>
           <div className="an-aurora absolute -left-24 -top-24 h-[420px] w-[420px] rounded-full bg-[#3fd8bf]/25 blur-[100px]" />
           <div className="an-aurora absolute -bottom-32 right-[-10%] h-[460px] w-[460px] rounded-full bg-[#021a17]/60 blur-[110px]" style={vars({ "--delay": "-7s" })} />

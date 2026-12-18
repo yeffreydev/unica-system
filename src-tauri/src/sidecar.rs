@@ -1,101 +1,135 @@
-//! Arranque del servidor local que la app usa cuando no hay internet.
+//! Servidor local que hace funcionar la app sin internet.
 //!
 //! El instalador trae adentro el mismo backend NestJS que corre en la nube,
 //! pero apuntando a una base SQLite del usuario. Este módulo lo levanta al
-//! abrir la app, le pasa dónde guardar la base, y lo deja escuchando en
-//! 127.0.0.1 para que el frontend le hable como le hablaría a la nube.
+//! abrir la app, le dice dónde guardar la base, lo vuelve a levantar si se cae
+//! y lo baja al cerrar.
 
-use std::path::PathBuf;
+use std::net::TcpListener;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+use tauri::path::BaseDirectory;
 use tauri::{AppHandle, Manager};
-use tauri_plugin_shell::process::CommandChild;
+use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 use tauri_plugin_shell::ShellExt;
 
-/// Puerto del sidecar. El frontend usa el mismo valor por defecto.
-pub const SIDECAR_PORT: u16 = 4100;
+const CLOUD_API_URL: &str = match option_env!("CLOUD_API_URL") {
+    Some(url) => url,
+    None => "https://server.aquinace.com",
+};
 
-/// Handle del proceso, para poder matarlo al cerrar la ventana.
-pub struct SidecarProcess(pub std::sync::Mutex<Option<CommandChild>>);
+/// Si se cae antes de esto, reintentar no va a arreglar nada.
+const MIN_UPTIME: Duration = Duration::from_secs(10);
 
-/// Ruta de la base local, dentro de los datos de la app del usuario.
-fn database_path(app: &AppHandle) -> Result<PathBuf, String> {
-    let dir = app
-        .path()
-        .app_data_dir()
-        .map_err(|e| format!("No se pudo resolver la carpeta de datos: {e}"))?;
-    std::fs::create_dir_all(&dir)
-        .map_err(|e| format!("No se pudo crear la carpeta de datos: {e}"))?;
-    Ok(dir.join("unica.db"))
+#[derive(Default)]
+pub struct SidecarProcess {
+    child: Mutex<Option<CommandChild>>,
+    closing: AtomicBool,
 }
 
-/// Copia la base vacía que viene en el instalador la primera vez que se abre.
-fn ensure_database(app: &AppHandle, db: &PathBuf) -> Result<(), String> {
-    if db.exists() {
-        return Ok(());
+/// Un puerto libre cualquiera: uno fijo podría estar ocupado por otro programa.
+pub fn free_port() -> std::io::Result<u16> {
+    Ok(TcpListener::bind(("127.0.0.1", 0))?.local_addr()?.port())
+}
+
+/// Ruta entendible por Node y Prisma: en Windows, Tauri antepone `\\?\`.
+fn plain(path: &Path) -> String {
+    path.to_string_lossy().trim_start_matches(r"\\?\").to_string()
+}
+
+fn resource(app: &AppHandle, path: &str) -> Result<PathBuf, String> {
+    let full = app
+        .path()
+        .resolve(format!("payload/{path}"), BaseDirectory::Resource)
+        .map_err(|e| e.to_string())?;
+    if full.exists() {
+        Ok(full)
+    } else {
+        Err(format!("Falta {path} en la instalación"))
     }
-    let seed = app
-        .path()
-        .resolve("payload/prisma/unica.empty.db", tauri::path::BaseDirectory::Resource)
-        .map_err(|e| format!("No se encontró la base inicial: {e}"))?;
-    std::fs::copy(&seed, db)
-        .map_err(|e| format!("No se pudo preparar la base local: {e}"))?;
-    Ok(())
 }
 
-/// Levanta el sidecar y devuelve su proceso.
-pub fn spawn(app: &AppHandle) -> Result<CommandChild, String> {
-    let db = database_path(app)?;
-    ensure_database(app, &db)?;
+/// Carpeta de la base, solo accesible para el usuario.
+fn data_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700));
+    }
+    Ok(dir)
+}
 
-    let entry = app
-        .path()
-        .resolve(
-            "payload/dist/src/main.js",
-            tauri::path::BaseDirectory::Resource,
-        )
-        .map_err(|e| format!("No se encontró el servidor local: {e}"))?;
+pub fn start(app: &AppHandle, port: u16) -> Result<(), String> {
+    let dir = data_dir(app)?;
+    let db = dir.join("unica.db");
+    let template = resource(app, "prisma/unica.empty.db")?;
+    if !db.exists() {
+        // Con otro nombre y después se renombra: una copia cortada a la mitad
+        // no puede quedar pasando por la base de verdad.
+        let partial = dir.join("unica.db.nueva");
+        std::fs::copy(&template, &partial).map_err(|e| e.to_string())?;
+        std::fs::rename(&partial, &db).map_err(|e| e.to_string())?;
+    }
 
-    let prisma_client = app
-        .path()
-        .resolve(
-            "payload/prisma/generated/sqlite",
-            tauri::path::BaseDirectory::Resource,
-        )
-        .map_err(|e| format!("No se encontró el cliente de la base: {e}"))?;
-
-    let (mut rx, child) = app
+    let (mut events, child) = app
         .shell()
         .sidecar("unica-sidecar")
-        .map_err(|e| format!("No se pudo preparar el servidor local: {e}"))?
-        .args([entry.to_string_lossy().to_string()])
+        .map_err(|e| e.to_string())?
+        .args([plain(&resource(app, "dist/src/main.js")?)])
+        .current_dir(&dir)
+        .env("NODE_ENV", "production")
         .env("APP_MODE", "local")
-        .env("PORT", SIDECAR_PORT.to_string())
-        .env("LOCAL_DATABASE_URL", format!("file:{}", db.to_string_lossy()))
+        .env("PORT", port.to_string())
+        .env("LOCAL_DATABASE_URL", format!("file:{}", plain(&db)))
+        .env("LOCAL_TEMPLATE_DB", plain(&template))
         .env(
             "LOCAL_PRISMA_CLIENT_PATH",
-            prisma_client.to_string_lossy().to_string(),
+            plain(&resource(app, "prisma/generated/sqlite")?),
         )
+        .env("CLOUD_API_URL", CLOUD_API_URL)
+        .env("EXIT_WITH_PARENT", "1")
         .spawn()
-        .map_err(|e| format!("No se pudo iniciar el servidor local: {e}"))?;
+        .map_err(|e| e.to_string())?;
 
-    // Los logs del sidecar van al log de la app: sin esto, un fallo del
-    // servidor local se ve como una pantalla en blanco y nada más.
+    let started = Instant::now();
+    *app.state::<SidecarProcess>().child.lock().unwrap() = Some(child);
+
+    let app = app.clone();
     tauri::async_runtime::spawn(async move {
-        use tauri_plugin_shell::process::CommandEvent;
-        while let Some(event) = rx.recv().await {
+        while let Some(event) = events.recv().await {
             match event {
-                CommandEvent::Stdout(line) => {
-                    log::info!("[sidecar] {}", String::from_utf8_lossy(&line))
-                }
+                // Lo que falla queda en el log de la app; el resto es ruido y
+                // puede llevar datos de los socios.
                 CommandEvent::Stderr(line) => {
-                    log::warn!("[sidecar] {}", String::from_utf8_lossy(&line))
+                    log::warn!("[servidor] {}", String::from_utf8_lossy(&line).trim_end())
                 }
                 CommandEvent::Terminated(status) => {
-                    log::warn!("[sidecar] terminó con {:?}", status.code)
+                    if app.state::<SidecarProcess>().closing.load(Ordering::SeqCst) {
+                        return;
+                    }
+                    log::error!("[servidor] se detuvo con {:?}", status.code);
+                    if started.elapsed() > MIN_UPTIME {
+                        if let Err(e) = start(&app, port) {
+                            log::error!("No se pudo reiniciar el servidor local: {e}");
+                        }
+                    }
                 }
                 _ => {}
             }
         }
     });
+    Ok(())
+}
 
-    Ok(child)
+pub fn stop(app: &AppHandle) {
+    let state = app.state::<SidecarProcess>();
+    state.closing.store(true, Ordering::SeqCst);
+    let child = state.child.lock().unwrap().take();
+    if let Some(child) = child {
+        let _ = child.kill();
+    }
 }

@@ -8,6 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, ChevronDown, ChevronUp, Clock, Coins, Download, Eye, FileCheck, FileText, FileX, Loader2 } from "lucide-react";
 import { apiGetActaByRun, apiGetFinesConfig, apiListAssemblyRuns, apiSetActaConfirmation, IFinesConfig } from "../api";
 import { sileo } from "sileo";
+import { AssembliesSyncSummary } from "@/components/desktop/AssembliesSyncSummary";
+import { AssemblySyncBadge } from "@/components/desktop/SyncBadge";
+import { useSync } from "@/context/SyncContext";
+import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/utils";
 import { downloadActaPdf } from "../acta-pdf";
 import {
@@ -27,6 +31,7 @@ import {
 type RunRow = Awaited<ReturnType<typeof apiListAssemblyRuns>>[number];
 
 export default function AssemblyListPage() {
+  const { desktop, assemblies } = useSync();
   const [runs, setRuns] = useState<RunRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [togglingId, setTogglingId] = useState<string | null>(null);
@@ -147,6 +152,8 @@ export default function AssemblyListPage() {
         </Button>
       </div>
 
+      <AssembliesSyncSummary runIds={runs.filter((r) => r.status === "completed").map((r) => r.id)} />
+
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Listado</CardTitle>
@@ -166,7 +173,14 @@ export default function AssemblyListPage() {
             const confirmed = r.acta?.confirmed ?? false;
             const date = new Date(r.startAt);
             return (
-              <div key={r.id} className="rounded-xl border bg-card overflow-hidden">
+              <div
+                key={r.id}
+                className={cn(
+                  "rounded-xl border bg-card overflow-hidden",
+                  desktop && isCompleted && assemblies && "border-l-4",
+                  desktop && isCompleted && assemblies && (assemblies.has(r.id) ? "border-l-red-500" : "border-l-emerald-500"),
+                )}
+              >
                 <div className="flex flex-wrap items-center gap-3 p-3">
                   <div className="flex-1 min-w-[200px]">
                     <div className="font-semibold text-sm">{r.topic || "Asamblea"}</div>
@@ -176,6 +190,7 @@ export default function AssemblyListPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
+                    <AssemblySyncBadge runId={r.id} />
                     {isCompleted && (
                       <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200">
                         <CheckCircle2 className="w-3 h-3 mr-1" /> Finalizada

@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 body {
-  font-family: 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: var(--font-fredoka), system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -280,3 +280,10 @@ body {
 @media print {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* =====================================================================
+   Ventana de escritorio en Mac: los botones de cerrar y minimizar van sobre
+   el contenido, así que la cabecera les deja su lugar.
+   ===================================================================== */
+.desktop-mac [data-window-header] { padding-left: 104px; }
+.desktop-mac [data-window-inset] { padding-top: 56px; }

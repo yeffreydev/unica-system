@@ -12,6 +12,9 @@ import apiClient, { getTenantCode } from "@/config/apiClient";
 import { isDesktop } from "@/config/runtime";
 import { CurrencyInfo, getCurrency, setCurrentCurrency } from "@/lib/currency";
 
+/** Lo que se espera a que arranque el servidor local del escritorio. */
+const LOCAL_BOOT_MS = 60_000;
+
 /** Lo que el servidor sabe de la asociación del dominio actual. */
 export interface TenantInfo {
   code: string;
@@ -36,6 +39,8 @@ interface TenantContextType {
   tenant: TenantInfo | null;
   /** Dominio que se intentó resolver (para mostrarlo en el error). */
   code: string;
+  /** Corre dentro de la app de escritorio. Se sabe recién en el cliente. */
+  desktop: boolean;
   /** Vuelve a consultar al servidor. */
   refresh: () => Promise<void>;
   /** Marca localmente el onboarding como terminado (después del POST). */
@@ -50,6 +55,7 @@ export const TenantContext = createContext<TenantContextType>({
   status: "loading",
   tenant: null,
   code: "",
+  desktop: false,
   refresh: async () => {},
   markOnboarded: () => {},
   currency: getCurrency(),
@@ -71,28 +77,41 @@ export const useCurrency = () => useContext(TenantContext).currency;
  * En el navegador cada asociación vive en su propio subdominio
  * (`miunica.aquinace.com`); si ese dominio no tiene asociación, ninguna
  * pantalla tiene sentido y se muestra un error claro en vez de un login que
- * siempre falla. En el escritorio el sidecar tiene una sola asociación y no se
- * pregunta nada.
+ * siempre falla. En el escritorio se espera a que despierte el servidor local,
+ * que tiene una sola asociación (o ninguna, si la app es recién instalada).
  */
 export function TenantProvider({ children }: { children: ReactNode }) {
-  const desktop = isDesktop();
-  const [status, setStatus] = useState<TenantStatus>(desktop ? "ready" : "loading");
-  const [tenant, setTenant] = useState<TenantInfo | null>(
-    desktop ? { code: "local", name: null, onboardingCompleted: true } : null,
-  );
+  const [desktop, setDesktop] = useState(false);
+  const [status, setStatus] = useState<TenantStatus>("loading");
+  const [tenant, setTenant] = useState<TenantInfo | null>(null);
   const [code, setCode] = useState("");
   const [currency, setCurrency] = useState<CurrencyInfo>(getCurrency);
 
   const refresh = useCallback(async () => {
     if (isDesktop()) {
-      // El sidecar siempre tiene su asociación; solo falta saber su moneda.
-      // Si todavía no responde, queda la última conocida (localStorage).
-      try {
-        const { data } = await apiClient.get<TenantInfo>("/tenants/current");
-        if (data?.currency) setCurrency(setCurrentCurrency(data.currency));
-      } catch {
-        /* sidecar sin arrancar o sin asociación enlazada todavía */
+      setDesktop(true);
+      const deadline = Date.now() + LOCAL_BOOT_MS;
+      for (;;) {
+        try {
+          const { data } = await apiClient.get<TenantInfo>("/tenants/current", { timeout: 3000 });
+          setCurrency(setCurrentCurrency(data.currency));
+          setTenant(data);
+          setCode(data.code);
+          break;
+        } catch (e) {
+          // 404: la app está lista pero todavía no se enlazó a una asociación.
+          if (axios.isAxiosError(e) && e.response) {
+            setTenant(null);
+            break;
+          }
+          if (Date.now() > deadline) {
+            setStatus("unreachable");
+            return;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 200));
+        }
       }
+      setStatus("ready");
       return;
     }
     const current = getTenantCode();
@@ -141,7 +160,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
 
   return (
     <TenantContext.Provider
-      value={{ status, tenant, code, refresh, markOnboarded, currency, updateCurrency }}
+      value={{ status, tenant, code, desktop, refresh, markOnboarded, currency, updateCurrency }}
     >
       {children}
     </TenantContext.Provider>

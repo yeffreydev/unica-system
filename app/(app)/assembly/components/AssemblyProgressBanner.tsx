@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 
+import { AssemblyDateNotice } from "./AssemblyDateNotice";
+
 interface AssemblyProgressBannerProps {
   assemblyState: {
     isActive: boolean;
@@ -15,6 +17,7 @@ interface AssemblyProgressBannerProps {
     description?: string;
   };
   place?: string | null;
+  date?: string | Date | null;
 }
 
 export function AssemblyProgressBanner({
@@ -23,6 +26,7 @@ export function AssemblyProgressBanner({
   totalSteps,
   currentStepMeta,
   place,
+  date,
 }: AssemblyProgressBannerProps) {
   
 
@@ -51,6 +55,8 @@ export function AssemblyProgressBanner({
               </div>
             </div>
           </div>
+
+          <AssemblyDateNotice date={date} />
 
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <div className="min-w-0">

@@ -12,9 +12,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { isDesktop } from "@/config/runtime";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Globe, Loader2, Lock, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LinkProgress } from "@/components/desktop/LinkProgress";
+import { useTenant } from "@/context/TenantContext";
 import { authButton, authIcon, authInput, ButtonSheen } from "@/components/auth/AuthShell";
 
 const REMEMBER_KEY = "aquinace.login.username";
@@ -39,7 +40,7 @@ export const LoginForm = () => {
   const [needsLink, setNeedsLink] = useState(false);
   const [tenantCode, setTenantCode] = useState("");
   const [linking, setLinking] = useState(false);
-  const desktop = isDesktop();
+  const { desktop, refresh: refreshTenant } = useTenant();
 
   useEffect(() => {
     try {
@@ -58,8 +59,8 @@ export const LoginForm = () => {
     apiClient
       .get("/sync/status")
       .then(({ data }) => {
-        if (!data?.tenantCode) setNeedsLink(true);
-        else setTenantCode(data.tenantCode);
+        if (!data?.ready) setNeedsLink(true);
+        if (data?.tenantCode) setTenantCode(data.tenantCode);
       })
       .catch(() => undefined);
   }, [desktop]);
@@ -81,6 +82,7 @@ export const LoginForm = () => {
         password: form.password,
       });
       setNeedsLink(false);
+      await refreshTenant();
       await postLogin();
     } catch (e: any) {
       fail(
@@ -116,21 +118,27 @@ export const LoginForm = () => {
           if (remember) localStorage.setItem(REMEMBER_KEY, form.username.trim());
           else localStorage.removeItem(REMEMBER_KEY);
         } catch {}
+        // Aprovecha la contraseña para renovar la sesión en la nube. Sin
+        // internet no pasa nada: se entra igual y se renueva otro día.
+        if (desktop) {
+          void apiClient
+            .post("/sync/session", { username: form.username.trim(), password: form.password })
+            .catch(() => undefined);
+        }
         loginUser(res.data.accessToken);
         router.push("/");
       }
     } catch (error: any) {
       setIsLoading(false);
-      // En el escritorio, que no exista el usuario suele significar que esta
-      // máquina todavía no bajó la asociación, no que la clave esté mal.
-      if (desktop && !needsLink) setNeedsLink(true);
       const status = error?.response?.status;
       const serverMsg = error?.response?.data?.message;
       const message =
         status === 401 && (!serverMsg || /unauthorized|invalid/i.test(String(serverMsg)))
           ? "Usuario o contraseña incorrectos. Revísalos e inténtalo otra vez."
           : !error?.response
-            ? "No pudimos conectarnos con el servidor. Revisa tu internet."
+            ? desktop
+              ? "La app todavía está abriendo tus datos. Inténtalo de nuevo en unos segundos."
+              : "No pudimos conectarnos con el servidor. Revisa tu internet."
             : serverMsg || (error instanceof Error ? error.message : "Error al iniciar sesión");
       fail(message);
       console.error(error);
@@ -152,6 +160,8 @@ export const LoginForm = () => {
 
   const busy = isLoading || linking;
 
+  if (linking) return <LinkProgress />;
+
   return (
     <form
       onSubmit={handleSubmit}
@@ -159,10 +169,10 @@ export const LoginForm = () => {
       className={cn("flex w-full flex-col gap-6", shake && "an-shake")}
     >
       <div className="an-rise flex flex-col gap-1.5" style={order(1)}>
-        <h2 className="text-3xl font-semibold tracking-tight text-foreground">Iniciar sesión</h2>
+        <h2 className="text-3xl font-semibold tracking-tight text-foreground">{desktop && needsLink ? "Conecta tu asociación" : "Iniciar sesión"}</h2>
         <p className="leading-relaxed text-muted-foreground">
           {desktop && needsLink
-            ? "Esta computadora todavía no tiene los datos de tu asociación. Conéctala una vez y después funciona sin internet."
+            ? "Conecta esta computadora una sola vez. Después trabajas con o sin internet."
             : "Ingresa con tu usuario de socio."}
         </p>
       </div>
@@ -174,6 +184,7 @@ export const LoginForm = () => {
             <span className="relative block">
               <input
                 name="tenantCode"
+                autoFocus
                 value={tenantCode}
                 onChange={(e) => setTenantCode(e.target.value)}
                 placeholder="miasociacion.aquinace.com"
@@ -275,7 +286,7 @@ export const LoginForm = () => {
           {busy ? (
             <>
               <Loader2 className="h-5 w-5 animate-spin" />
-              {linking ? "Bajando los datos..." : "Entrando..."}
+              Entrando...
             </>
           ) : (
             <>

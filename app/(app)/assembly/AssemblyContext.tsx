@@ -1,5 +1,6 @@
 "use client";
 
+import CelebrationOverlay from "./live/CelebrationOverlay";
 import { assemblySteps, IAssemblyStep } from "@/app/(app)/assembly/steps";
 import { IAssemblySchedule } from "@/app/(app)/assembly/types";
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback, useRef } from "react";
@@ -70,6 +71,8 @@ export function AssemblyProvider({ children }: { children: ReactNode }) {
     availableBalance: 0,
     lastUpdated: new Date()
   });
+  // Vive acá y no en el paso final: al terminar se sale de esa pantalla.
+  const [celebrating, setCelebrating] = useState(false);
   const { auth } = useContext(AuthContext);
   const router = useRouter();
   const prevBalanceRef = useRef<CashBalance | null>(null);
@@ -123,6 +126,7 @@ export function AssemblyProvider({ children }: { children: ReactNode }) {
   const endAssembly = async (scheduleRunId: string) => {
     try {
       await apiFinishAssembly(scheduleRunId);
+      setCelebrating(true);
       setAssemblyState(initialState);
       // Clear localStorage
       if (typeof window !== 'undefined') {
@@ -197,6 +201,7 @@ export function AssemblyProvider({ children }: { children: ReactNode }) {
   return (
     <AssemblyContext.Provider value={value}>
       {children}
+      <CelebrationOverlay open={celebrating} onClose={() => setCelebrating(false)} />
     </AssemblyContext.Provider>
   );
 }

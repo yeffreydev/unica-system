@@ -8,8 +8,15 @@ import { TenantGate } from "@/components/TenantGate";
 import { ThemeProvider } from "@/context/ThemeProvider";
 import { ThemeContextProvider } from "@/context/ThemeContext";
 import { AssemblyProvider } from "@/app/(app)/assembly/AssemblyContext";
+import { DesktopBridge } from "@/components/desktop/DesktopBridge";
 import { Toaster } from "sileo";
 
+// Dentro del proyecto y no desde Google: la app de escritorio se abre sin internet.
+const fredoka = localFont({
+  src: "./fonts/Fredoka.woff2",
+  variable: "--font-fredoka",
+  weight: "300 700",
+});
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
   variable: "--font-geist-sans",
@@ -35,15 +42,9 @@ export default function RootLayout({
         <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
         <link rel="icon" href="/icon-512.png" type="image/png" sizes="512x512" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${fredoka.variable} ${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <ThemeProvider
           attribute="class"
@@ -61,6 +62,7 @@ export default function RootLayout({
                   <AppProvider>
                     <AssemblyProvider>
                       {children}
+                      <DesktopBridge />
                       <Toaster position="bottom-right" />
                     </AssemblyProvider>
                   </AppProvider>
